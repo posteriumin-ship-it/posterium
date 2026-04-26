@@ -1,0 +1,172 @@
+import postgres, { type Sql } from "postgres";
+
+let sqlClient: Sql | null | undefined;
+let schemaPromise: Promise<void> | null = null;
+
+function createClient() {
+  const connectionString = process.env.NEON_DATABASE_URL?.trim();
+  if (!connectionString) {
+    return null;
+  }
+
+  return postgres(connectionString, {
+    max: 1,
+    idle_timeout: 5,
+    connect_timeout: 5,
+    prepare: false,
+  });
+}
+
+export function getOwnerSql() {
+  if (sqlClient === undefined) {
+    sqlClient = createClient();
+  }
+
+  return sqlClient;
+}
+
+export function hasOwnerDatabase() {
+  return getOwnerSql() !== null;
+}
+
+export async function ensureOwnerSchema() {
+  const sql = getOwnerSql();
+  if (!sql) return;
+
+  if (!schemaPromise) {
+    schemaPromise = (async () => {
+      await sql`
+        create table if not exists model_inquiries (
+          id text primary key,
+          created_at timestamptz not null default now(),
+          updated_at timestamptz not null default now(),
+          owner_status text not null,
+          owner_note text,
+          source_route text not null,
+          product_id text not null,
+          product_slug text not null,
+          product_name text not null,
+          product_category text not null,
+          product_scale text not null,
+          product_availability text not null,
+          customer_name text not null,
+          customer_email text not null,
+          customer_phone text,
+          customer_experience text,
+          intent_value text not null,
+          intent_label text not null,
+          customer_note text,
+          prepared_message text not null
+        )
+      `;
+
+      await sql`
+        create table if not exists product_status_overrides (
+          product_id text primary key,
+          status text not null,
+          note text,
+          updated_at timestamptz not null default now()
+        )
+      `;
+
+      await sql`
+        create table if not exists owner_product_meta (
+          product_id text primary key,
+          stock_note text,
+          incoming_note text,
+          owner_note text,
+          updated_at timestamptz not null default now()
+        )
+      `;
+
+      await sql`
+        create table if not exists owner_events (
+          id bigserial primary key,
+          event_name text not null,
+          route text not null,
+          product_id text,
+          product_slug text,
+          href text,
+          surface text not null,
+          occurred_at timestamptz not null default now()
+        )
+      `;
+
+      await sql`
+        alter table owner_events
+        add column if not exists country_code text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists region text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists locale text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists referrer text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists source text
+      `;
+
+      await sql`
+        insert into owner_product_meta (product_id, owner_note, updated_at)
+        select product_id, note, updated_at
+        from product_status_overrides
+        where note is not null
+          and btrim(note) <> ''
+        on conflict (product_id) do update
+        set owner_note = case
+            when owner_product_meta.owner_note is null
+              or btrim(owner_product_meta.owner_note) = ''
+            then excluded.owner_note
+            else owner_product_meta.owner_note
+          end,
+          updated_at = case
+            when owner_product_meta.owner_note is null
+              or btrim(owner_product_meta.owner_note) = ''
+            then greatest(owner_product_meta.updated_at, excluded.updated_at)
+            else owner_product_meta.updated_at
+          end
+      `;
+
+      await sql`
+        create index if not exists model_inquiries_created_at_idx
+        on model_inquiries (created_at desc)
+      `;
+      await sql`
+        create index if not exists model_inquiries_owner_status_idx
+        on model_inquiries (owner_status)
+      `;
+      await sql`
+        create index if not exists owner_events_occurred_at_idx
+        on owner_events (occurred_at desc)
+      `;
+      await sql`
+        create index if not exists owner_events_event_name_idx
+        on owner_events (event_name)
+      `;
+      await sql`
+        create index if not exists owner_events_product_id_idx
+        on owner_events (product_id)
+      `;
+      await sql`
+        create index if not exists owner_events_country_code_idx
+        on owner_events (country_code)
+      `;
+      await sql`
+        create index if not exists owner_events_route_idx
+        on owner_events (route)
+      `;
+    })().catch((error) => {
+      schemaPromise = null;
+      throw error;
+    });
+  }
+
+  await schemaPromise;
+}

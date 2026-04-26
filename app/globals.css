@@ -1,0 +1,308 @@
+@import "tailwindcss";
+
+/* =============================================================
+   POSTERIUM — DESIGN TOKENS
+   Tailwind v4: every variable inside @theme does two things at once:
+     1. emits a :root CSS custom property (so var(--token) works),
+     2. generates matching utilities (bg-paper-warm, text-ink-soft,
+        font-serif, ease-expo, ...).
+   Source of truth — do not redefine these in :root or any layer.
+   ============================================================= */
+
+@theme {
+  /* ---- Poster World palette ---- */
+  --color-ink-deep: #1a1d21;
+  --color-ink-soft: #264653;
+  --color-paper-warm: #fff5ea;
+  --color-paper-cool: #f4efea;
+  --color-paper-deep: #e9e3d9;
+  --color-accent: #e76f51;
+  --color-accent-soft: #f4a261;
+
+  /* ---- Model World palette ---- */
+  --color-carbon: #0f1013;
+  --color-carbon-soft: #1a1c20;
+  --color-ivory: #dccfae;
+  --color-ivory-dim: #a8a08c;
+
+  /* ---- Fonts ----
+     next/font assigns the real family to --font-fraunces / --font-inter /
+     --font-jetbrains / --font-oswald on the <html> element at runtime.
+     Tailwind's font-serif / font-sans / font-mono / font-display utilities
+     read from these tokens, so the whole chain resolves to the real font. */
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+  --font-display: var(--font-oswald);
+
+  /* ---- Motion ---- */
+  --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --duration-micro: 120ms;
+  --duration-short: 280ms;
+  --duration-medium: 520ms;
+  --duration-long: 820ms;
+
+  /* ---- Layout ---- */
+  --container-page: 1440px;
+}
+
+/* =============================================================
+   BASE LAYER — global reset + document chrome.
+   Composes with Tailwind's preflight (which @import already
+   injected above). Safe to place app-wide element defaults here.
+   ============================================================= */
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--color-paper-warm);
+    color: var(--color-ink-soft);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-paper-warm);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* =============================================================
+   UTILITY LAYER — only the editorial classes that are not
+   expressible as a single Tailwind utility. Everything that is
+   (colors, fonts, spacing, etc.) stays inline in components.
+   ============================================================= */
+
+@layer utilities {
+  /* Editorial small-caption: uppercase, tracked out, sans-serif. */
+  .caption {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Display heading: Fraunces, tight leading, but still safe for Serbian diacritics. */
+  .display {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-variation-settings: "opsz" 144, "SOFT" 50;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+
+  /* Poster home display rhythm: compact, but safe for Serbian diacritics. */
+  .poster-home-display-serif {
+    letter-spacing: -0.018em;
+    line-height: 1.05;
+  }
+
+  .poster-home-display-caps {
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+  }
+
+  .story-car-visual {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background:
+      linear-gradient(
+        180deg,
+        rgb(21 24 28 / 0.12) 0%,
+        rgb(21 24 28 / 0.46) 100%
+      ),
+      radial-gradient(
+        ellipse at 50% 86%,
+        rgb(0 0 0 / 0.3) 0%,
+        transparent 66%
+      );
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .story-car-scene {
+    position: absolute;
+    inset: -2% -1% -8%;
+    transform: translate3d(0, 8%, 0) scale(1.075);
+    transform-origin: center bottom;
+  }
+
+  .story-car-base-static,
+  .story-car-base-animated,
+  .story-car-cutout,
+  .story-car-glow,
+  .story-car-ground {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  .story-car-base-static {
+    opacity: 0.18;
+    filter: saturate(0.82) brightness(0.7) blur(0.8px);
+  }
+
+  .story-car-base-animated {
+    opacity: 0.72;
+    filter: saturate(0.94) brightness(0.9);
+    will-change: opacity, filter;
+    animation: story-car-backdrop-dissolve 13.8s var(--ease-expo) infinite
+      alternate;
+  }
+
+  .story-car-base-animated::after {
+    content: "";
+    position: absolute;
+    inset: -9%;
+    background:
+      radial-gradient(
+        138% 122% at 57% 74%,
+        rgb(8 10 14 / 0) 0%,
+        rgb(8 10 14 / 0.04) 22%,
+        rgb(8 10 14 / 0.26) 48%,
+        rgb(8 10 14 / 0.62) 72%,
+        rgb(8 10 14 / 0.95) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(8 10 14 / 0.04) 0%,
+        rgb(8 10 14 / 0.22) 50%,
+        rgb(8 10 14 / 0.56) 100%
+      );
+    transform-origin: center bottom;
+    will-change: opacity, transform;
+    animation: story-car-veil 13.8s var(--ease-expo) infinite alternate;
+  }
+
+  .story-car-cutout {
+    filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.28)) saturate(1.03)
+      contrast(1.03);
+  }
+
+  .story-car-glow {
+    inset: auto 3% 19% 22%;
+    height: 28%;
+    background: radial-gradient(
+      ellipse at center,
+      rgb(231 111 81 / 0.18) 0%,
+      rgb(231 111 81 / 0.05) 42%,
+      transparent 72%
+    );
+    filter: blur(18px);
+    opacity: 0.6;
+  }
+
+  .story-car-ground {
+    inset: auto 10% 4% 14%;
+    height: 18%;
+    background: radial-gradient(
+      ellipse at center,
+      rgb(0 0 0 / 0.42) 0%,
+      rgb(0 0 0 / 0.18) 42%,
+      transparent 76%
+    );
+    filter: blur(18px);
+    opacity: 0.78;
+  }
+
+  @keyframes story-car-backdrop-dissolve {
+    0% {
+      opacity: 0.76;
+      filter: saturate(0.96) brightness(0.92) blur(0px);
+    }
+
+    56% {
+      opacity: 0.54;
+      filter: saturate(0.88) brightness(0.78) blur(0.16px);
+    }
+
+    100% {
+      opacity: 0.32;
+      filter: saturate(0.82) brightness(0.66) blur(0.42px);
+    }
+  }
+
+  @keyframes story-car-veil {
+    0% {
+      opacity: 0.3;
+      transform: scale(0.985);
+    }
+
+    100% {
+      opacity: 0.9;
+      transform: scale(1.055);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .story-car-scene {
+      inset: -1% -2% -7%;
+      transform: translate3d(0, 7%, 0) scale(1.05);
+    }
+
+    .story-car-base-animated,
+    .story-car-base-animated::after {
+      animation-duration: 18s;
+    }
+
+    .story-car-base-animated {
+      opacity: 0.6;
+    }
+
+    .story-car-glow {
+      opacity: 0.44;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-car-base-animated,
+    .story-car-base-animated::after {
+      animation: none;
+    }
+
+    .story-car-base-animated {
+      opacity: 0.42;
+      filter: saturate(0.86) brightness(0.74) blur(0.1px);
+    }
+
+    .story-car-base-animated::after {
+      opacity: 0.62;
+      transform: none;
+    }
+  }
+}
