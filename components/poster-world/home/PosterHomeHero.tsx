@@ -78,6 +78,36 @@ export function PosterHomeHero() {
               </span>
             </Link>
           </div>
+
+          <div
+            aria-label="Kako funkcioniše Posterium"
+            className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-10"
+          >
+            {[
+              { step: "01", label: "Pošalješ fotografiju" },
+              { step: "02", label: "Biramo dizajn" },
+              { step: "03", label: "Pregled + print" },
+            ].map(({ step, label }, index, arr) => (
+              <span key={step} className="flex items-center gap-x-3">
+                <span className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent/72">
+                    {step}
+                  </span>
+                  <span className="font-serif text-[13px] text-ink-soft/58 md:text-[14px]">
+                    {label}
+                  </span>
+                </span>
+                {index < arr.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="text-[11px] text-ink-soft/28"
+                  >
+                    →
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>

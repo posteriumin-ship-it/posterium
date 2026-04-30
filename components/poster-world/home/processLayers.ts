@@ -83,6 +83,7 @@ export const PROCESS_STEPS: readonly ProcessStep[] = [
       background: 1,
       baseGuide: 1,
       bigTitle: 0.18,
+      mainCar: 0.22,
     },
   },
   {
@@ -103,8 +104,8 @@ export const PROCESS_STEPS: readonly ProcessStep[] = [
       background: 1,
       baseGuide: 0.5,
       bigTitle: 1,
-      mainCar: 0.42,
-      modelMark: 0.72,
+      mainCar: 0.82,
+      modelMark: 0.88,
     },
   },
   {
