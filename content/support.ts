@@ -1,3 +1,5 @@
+import { POSTER_START_ROUTE } from "@/lib/poster-start";
+
 export const POSTERIUM_CONTACT_FORM_URL = "https://posteriumin.com/en/pages/contact";
 export const POSTERIUM_INSTAGRAM_URL = "https://www.instagram.com/posterium.in";
 export const POSTERIUM_EMAIL = "posterium.in@gmail.com";
@@ -17,30 +19,9 @@ export interface SupportAction {
   external?: boolean;
 }
 
-export interface HelpQuickEntry {
-  title: string;
-  body: string;
-  href: string;
-  tone: "warm" | "dark";
-}
-
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
-
 export interface SupportOverviewItem {
   label: string;
   value: string;
-}
-
-export interface SupportStep {
-  label: string;
-  title: string;
-  body: string;
-}
-
-export interface SupportFaqItem {
-  question: string;
-  answer: readonly string[];
-  actions?: readonly SupportAction[];
 }
 
 export interface ContactIntent {
@@ -63,185 +44,127 @@ export interface ContactChannel {
   action: SupportAction;
 }
 
-export const HELP_QUICK_ENTRIES = [
+export interface HelpFaqItem {
+  question: string;
+  answer: readonly string[];
+}
+
+export interface HelpFaqGroup {
+  id: string;
+  title: string;
+  items: readonly HelpFaqItem[];
+}
+
+export const HELP_FAQ_GROUPS: readonly HelpFaqGroup[] = [
   {
+    id: "porudzbina",
     title: "Kako poručiti poster?",
-    body: "Na live sajtu tok je jasan: izaberi stil, pošalji model ili fotografiju, pa čekaš preview pre finala.",
-    href: "#posteri",
-    tone: "warm",
-  },
-  {
-    title: "Fotografija i izbor dizajna.",
-    body: "Dnevno svetlo, ceo automobil i čist kadar pomažu najviše. Ako nemaš dobru fotografiju, možemo raditi i iz reference.",
-    href: "/posteri/photo-guide",
-    tone: "warm",
-  },
-  {
-    title: "Modeli: dostupnost i inquiry.",
-    body: "Za modele je sledeći korak ručna provera komada, skale ili build fit-a. Nema checkout glume.",
-    href: "#modeli",
-    tone: "dark",
-  },
-  {
-    title: "Kontakt i sledeći korak.",
-    body: "Ako odgovor nije na strani, kontakt ide kroz email, formu ili Instagram, uz jasan signal šta da pošalješ.",
-    href: SHARED_CONTACT_HREF,
-    tone: "dark",
-  },
-] as const satisfies readonly HelpQuickEntry[];
-
-export const HELP_OVERVIEW_ITEMS = [
-  {
-    label: "1-na-1",
-    value: "Posterium na live sajtu stalno ponavlja da radi direktno s tobom, bez automatizacije i skrivenih koraka.",
-  },
-  {
-    label: "Preview",
-    value: "Preview dolazi pre finala i štampa ili završna priprema ne kreću bez tvog odobrenja.",
-  },
-  {
-    label: "Ako nemaš sve",
-    value: "Dovoljan je tačan model automobila. Ako fotografija nije savršena, Posterium procenjuje, dorađuje ili nalazi referencu.",
-  },
-] as const satisfies readonly SupportOverviewItem[];
-
-export const HELP_PROCESS_STEPS = [
-  {
-    label: "01",
-    title: "Reci nam koji automobil voziš.",
-    body: "Photo Guide i About na live sajtu stalno vraćaju isti signal: dovoljan je tačan model automobila, a specifikacije i reference Posterium može da proveri zajedno sa tobom.",
-  },
-  {
-    label: "02",
-    title: "Pošalji fotografiju ili prepusti referencu nama.",
-    body: "Dobra fotografija pomaže, ali nije uslov da proces stane. Ako kadar nije dobar, Posterium na live sajtu otvoreno nudi procenu ili pronalazak odgovarajuće reference.",
-  },
-  {
-    label: "03",
-    title: "Mi radimo dizajn i šaljemo preview.",
-    body: "Na home, help centru i photo guide-u proces je isti: ručna obrada, pažljivo slaganje kompozicije i preview na odobrenje pre završnog koraka.",
-  },
-  {
-    label: "04",
-    title: "Posle odobrenja ide završna priprema.",
-    body: "Live sajt vezuje ovu fazu za završnu štampu i isporuku, dok help centar pominje i high-res final. Shared trust sloj zato ovde ostaje oprezan i ne zaključava više od onoga što je jasno potvrđeno.",
-  },
-] as const satisfies readonly SupportStep[];
-
-export const AFTER_CLICK_ITEMS = [
-  {
-    label: "Poster",
-    value:
-      "Na live sajtu preview za poster dolazi u roku od 2–3 radna dana, a manje izmene su deo procesa pre finalne potvrde.",
-  },
-  {
-    label: "Modeli",
-    value:
-      "Za modele sledeći korak je ručna provera dostupnosti, statusa komada ili build fit-a. To je bliže inquiry-ju nego klasičnom shop checkout-u.",
-  },
-  {
-    label: "Kontakt",
-    value:
-      "Ako nisi siguran šta dalje, live help centar vodi ka direktnom kontaktu. Email ima prioritet, a kontakt forma i Instagram ostaju dodatni kanali.",
-  },
-] as const satisfies readonly SupportOverviewItem[];
-
-export const POSTER_FAQ_ITEMS = [
-  {
-    question: "Kako da poručim poster?",
-    answer: [
-      "Help centar na live sajtu kaže vrlo jednostavno: izaberi stil postera koji ti se dopada, pošalji fotografiju automobila i osnovne informacije, a zatim Posterium preuzima dizajn, dorade i komunikaciju.",
-      "To znači da support sloj ne treba da glumi builder sa stotinu koraka. Dovoljno je da jasno objasni šta pripremaš i gde ulaziš u pravi tok.",
-    ],
-    actions: [
-      { label: "Poster start", href: POSTER_START_ROUTE },
-      { label: "Izbor dizajna", href: POSTER_START_ROUTE },
+    items: [
+      {
+        question: "Kako naručujem poster?",
+        answer: [
+          "Proces je direktan: odabereš stil, pošalješ fotografiju svog automobila ili nam kažeš koji model voziš, i mi preuzimamo sve ostalo. Dizajniramo poster, šaljemo preview pre nego što krenemo dalje, i tek onda dolazimo do finalnog koraka. Nije potrebno da imaš sve unapred — razgovor je deo procesa.",
+        ],
+      },
+      {
+        question: "Šta mi je potrebno za početak?",
+        answer: [
+          "Dovoljno je da znaš koji automobil voziš i koji stil postera ti se dopada. Fotografija pomaže, ali nije obavezna od prvog koraka. Možeš nas kontaktirati i sa samo jednom rečenicom, a mi ćemo te voditi od tamo.",
+        ],
+      },
+      {
+        question: "Radite li samo sa određenim tipovima automobila?",
+        answer: [
+          "Ne. Posterium radi postere za sve automobile — od klasika i youngtimera do savremenih modela. Važno je da poster liči na tebe i tvoj automobil, bez obzira na marku ili godište.",
+        ],
+      },
     ],
   },
   {
-    question: "Koje fotografije treba da pošaljem?",
-    answer: [
-      "Live photo guide traži isto što i help centar: jasnu, dobro osvetljenu fotografiju na kojoj je automobil u potpunosti vidljiv i nije zaklonjen.",
-      "Najbezbedniji kadar je onaj u kom se dobro vide linije auta i nema previše tame, sečenih delova ili haosa oko vozila.",
-    ],
-    actions: [
-      { label: "Vodič za fotografije", href: "/posteri/photo-guide" },
-      { label: "Poster help", href: "/posteri/help" },
-    ],
-  },
-  {
-    question: "Šta ako nemam dobru fotografiju automobila?",
-    answer: [
-      "I help centar i photo guide kažu da to nije blokada. Ako fotografija nije dovoljno dobra, Posterium može da proceni kadar ili da, uz tvoju saglasnost, koristi referentne slike istog modela.",
-      "Važan je tačan model automobila i dovoljno jasan smer. To je dosledno i na About strani: sve ostalo Posterium rešava zajedno s tobom.",
-    ],
-    actions: [{ label: "Idi na kontakt za poster", href: SHARED_POSTER_CONTACT_HREF }],
-  },
-  {
-    question: "Da li mogu da tražim izmene i da li dobijam preview pre štampe?",
-    answer: [
-      "Da. Live FAQ otvoreno kaže da su manje korekcije uključene i da je cilj da budeš potpuno zadovoljan finalnim izgledom.",
-      "Takođe, preview ide na email pre bilo kakve završne štampe ili finalne pripreme. Štampa ili završni korak kreću tek nakon tvog odobrenja.",
+    id: "fotografije",
+    title: "Fotografije i prilagođavanje",
+    items: [
+      {
+        question: "Kakvu fotografiju treba da pošaljem?",
+        answer: [
+          "Najkorisnija je fotografija snimljena na dnevnoj svetlosti, gde je ceo automobil vidljiv u kadru bez zaklanjanja. Što je pozadina neutralnija, to bolje — ali nemoj da te to sputava. Čak i fotografija snimljena telefonom može biti dovoljna ako je kadar jasan.",
+        ],
+      },
+      {
+        question: "Šta ako nemam dobru fotografiju automobila?",
+        answer: [
+          "Nije problem. Javimo se i bez savršenog materijala. Ako fotografija nije dovoljno dobra, možemo proceniti šta je upotrebljivo ili, uz tvoju saglasnost, potražiti referentnu sliku za isti model i generaciju. Potreban nam je samo tačan naziv automobila.",
+        ],
+      },
+      {
+        question: "Mogu li da personalizujem poster — tekst, boje, raspored?",
+        answer: [
+          "Da. Svaki poster je personalizovan, a ti biraš smer — stil, osećaj, ono što je za tebe bitno na autu. Ako imaš konkretne želje oko teksta, rasporeda ili detalja, to možeš navesti pri samom poručivanju ili tokom komunikacije pre finala.",
+        ],
+      },
     ],
   },
   {
-    question: "Koliko traje pregled dizajna, štampa i isporuka?",
-    answer: [
-      "Na live home FAQ-u trenutno stoji: preview 2–3 radna dana, štampa i pakovanje 1–2 radna dana nakon odobrenja, a isporuka zavisi od zemlje i ide u proseku 2–21 radni dan.",
-      "Pošto se live help i product slojevi delimično razlikuju po detaljima, shared trust sloj treba da komunicira ove rokove kao očekivanje, ali ne i kao apsolutnu garanciju bez potvrde.",
-    ],
-    actions: [{ label: "Kontakt za potvrdu roka", href: SHARED_POSTER_CONTACT_HREF }],
-  },
-  {
-    question: "Šta ako nisam siguran koji stil da izaberem?",
-    answer: [
-      "I home FAQ i photo guide rešavaju ovo bez komplikacije: stil menja estetiku, ne nivo pažnje. Ako nisi siguran, ostavi napomenu u startu ili se javi pre nego što kreneš.",
-      "Posterium ton na live sajtu nije 'izaberi savršeno unapred', nego 'kreni sa dovoljno dobrim smerom, pa ćemo zajedno izoštriti finalni pravac'.",
-    ],
-    actions: [{ label: "Kontakt", href: SHARED_POSTER_CONTACT_HREF }],
-  },
-] as const satisfies readonly SupportFaqItem[];
-
-export const MODEL_FAQ_ITEMS = [
-  {
-    question: "Kako da znam da li mi treba metalni model ili model na sklapanje?",
-    answer: [
-      "Live navigacija za modele već pravi jasnu razliku: kolekcionarski metalni modeli idu kroz skale i gotove komade, dok modeli na sklapanje idu kroz build kategorije i hobi logiku.",
-      "Zato support sloj ne treba da ih tretira kao isti proizvod. Metalni model biraš kao gotov collector predmet, a build model kao proces i iskustvo sklapanja.",
-    ],
-    actions: [{ label: "Otvori modele", href: "/modeli" }],
-  },
-  {
-    question: "Šta znače dostupno, na upit, bez komada ili pre-order?",
-    answer: [
-      "Na live model proizvodima vidi se da dostupnost nije uvek jednostavna: postoje aktivni komadi, out-of-stock stanja i pre-order oznake, uz poziv da se dostupnost proveri email-om ili Instagramom.",
-      "U custom coded sajtu zato statusi `dostupno`, `na upit` i `bez komada` treba da ostanu pošten prevod te logike, ne lažni stock sync.",
-    ],
-    actions: [{ label: "Kontakt za modele", href: SHARED_MODEL_CONTACT_HREF }],
-  },
-  {
-    question: "Kako proveravam model koji nije na stanju?",
-    answer: [
-      "Najdirektniji signal sa live model strana je: proveri dostupnost preko email-a ili Instagrama. To važi i za out-of-stock kit modele i za komade koji nisu odmah aktivni.",
-      "Na custom coded sajtu taj trenutak treba da vodi kroz inquiry, pa zatim u jasan kontakt korak sa imenom modela, statusom i pitanjem koje proveravaš.",
-    ],
-    actions: [{ label: "Idi na kontakt za model", href: SHARED_MODEL_CONTACT_HREF }],
-  },
-  {
-    question: "Koliko traje slanje modela i šta je sledeći korak posle pitanja?",
-    answer: [
-      "Live model product stranice pominju 2–3 dana za aktivne modele i duži rok za one koji nisu na stanju, dok shipping policy na sajtu navodi da proizvod koji nije na stanju može trajati i duže. To je trenutno jedna od stvari koje nisu potpuno usklađene na live sajtu.",
-      "Zato shared help sloj za modele treba da obećava samo ono što je sigurno: prvo ide potvrda dostupnosti, pa tek onda precizan rok i sledeći operativni korak.",
+    id: "isporuka",
+    title: "Isporuka i pregled dizajna",
+    items: [
+      {
+        question: "Da li dobijam preview pre isporuke?",
+        answer: [
+          "Da, svakako. Pre nego što poster krene u finalnu pripremu, šaljemo ti preview na email. Ako nešto nije onako kako si zamišljao, tu smo za korekciju. Niko ne prelazi na sledeći korak bez tvog odobrenja.",
+        ],
+      },
+      {
+        question: "Koliko traje izrada postera?",
+        answer: [
+          "Preview obično stiže za 2–3 radna dana. Finalna priprema i pakovanje traju još 1–2 radna dana od trenutka kada odobriš dizajn. Isporuka potom zavisi od lokacije — u proseku između 2 i 21 radnog dana.",
+        ],
+      },
+      {
+        question: "Kakav je format isporuke — digitalni ili fizički poster?",
+        answer: [
+          "Posterium nudi oboje. Digitalni poster je visokorezolucionalni fajl koji možeš štampati gde i kako ti odgovara. Fizički poster dolazi uredno upakovan i spreman za okačenje.",
+        ],
+      },
     ],
   },
   {
-    question: "Šta je najbolje da pošaljem uz model pitanje?",
-    answer: [
-      "Ako imaš konkretan model, pošalji ime ili link proizvoda. Dodaj da li pitaš za metalni ili build pravac i da li proveravaš dostupnost, skalu, status komada ili fit za svoj nivo.",
-      "To je najbliže načinu na koji live sajt danas vodi model komunikaciju: kratko, direktno i uz dovoljno konteksta da odgovor ne kreće iz nule.",
+    id: "placanje",
+    title: "Plaćanje",
+    items: [
+      {
+        question: "Kako funkcioniše plaćanje?",
+        answer: [
+          "Plaćanje ide direktno kroz Posterium. Standardne opcije plaćanja su dostupne, uključujući kartice i bankarski transfer. Ako imaš pitanje o konkretnom načinu pre porudžbine — slobodno nam se javi.",
+        ],
+      },
+      {
+        question: "Da li se plaća unapred ili posle previewa?",
+        answer: [
+          "Detalji plaćanja se dogovaraju u komunikaciji. Ako imaš pitanje vezano za iznos, redosled koraka ili uslove — navedi to pri kontaktu i sve ćemo razjasniti pre nego što proces krene.",
+        ],
+      },
     ],
   },
-] as const satisfies readonly SupportFaqItem[];
+  {
+    id: "izmene",
+    title: "Izmene i zadovoljstvo kupaca",
+    items: [
+      {
+        question: "Mogu li da tražim izmene posle previewa?",
+        answer: [
+          "Da. Manje korekcije su deo procesa — ako preview nije tačno onako kako si zamislio, javiš nam šta treba izmeniti i mi to radimo pre finalnog koraka. Cilj je da dobiješ poster koji zaista želiš da okačiš.",
+        ],
+      },
+      {
+        question: "Šta ako final poster ne ispuni moja očekivanja?",
+        answer: [
+          "Razgovor je uvek moguć. Ako imaš konkretan komentar ili nezadovoljstvo, javi nam se direktno i zajedno ćemo naći rešenje. Posterium radi sa malim brojem porudžbina i svaku tretiramo lično.",
+        ],
+      },
+    ],
+  },
+] as const satisfies readonly HelpFaqGroup[];
 
 export const CONTACT_OVERVIEW_ITEMS = [
   {
