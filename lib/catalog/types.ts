@@ -73,7 +73,7 @@ export interface CatalogProductBase extends CatalogSeoFields {
 
 export interface CatalogDiecastDetails {
   material: string | null;
-  openingParts: DiecastOpeningParts;
+  openingParts: DiecastOpeningParts | null;
   hasRotatingWheels: boolean | null;
   hasSteerableWheels: boolean | null;
   packagingType: string | null;

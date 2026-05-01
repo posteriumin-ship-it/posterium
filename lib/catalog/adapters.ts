@@ -34,63 +34,79 @@ interface LegacyVehicleMetadata {
 
 const LEGACY_VEHICLE_METADATA: Record<string, LegacyVehicleMetadata> = {
   "metalni-porsche-gt3rs-992": {
+    // TODO: Add model year only when source data provides a reliable year.
     vehicleType: "car",
     vehicleBrand: "Porsche",
     vehicleModel: "911 GT3 RS",
     vehicleGeneration: "992",
-    vehicleColor: "Arctic grey",
+    vehicleColor: "Arctic grey sa crvenim akcentima",
+    vehicleSeries: "911",
     vehicleThemes: ["German performance", "supercar"],
   },
   "metalni-bmw-e30-sportevo": {
+    // TODO: Add model year only when source data provides a reliable year.
     vehicleType: "car",
     vehicleBrand: "BMW",
     vehicleModel: "M3",
     vehicleGeneration: "E30 Sport Evolution",
     vehicleColor: "Jet black",
+    vehicleSeries: "M3",
     vehicleThemes: ["German performance", "European classic", "youngtimer"],
     isLimitedEdition: true,
   },
   "metalni-f40-lm": {
+    // TODO: Add model year only when source data provides a reliable year.
     vehicleType: "car",
     vehicleBrand: "Ferrari",
     vehicleModel: "F40 LM",
     vehicleColor: "Rosso corsa",
+    vehicleSeries: "F40",
     vehicleThemes: ["supercar", "racing"],
     isRacingVehicle: true,
   },
   "metalni-r34-z-tune": {
+    // TODO: Add model year only when source data provides a reliable year.
     vehicleType: "car",
     vehicleBrand: "Nissan",
     vehicleModel: "Skyline GT-R",
     vehicleGeneration: "R34 Z-tune",
-    vehicleColor: "Pearl white",
+    vehicleColor: "Pearl white sa grafitnim točkovima",
+    vehicleSeries: "Skyline GT-R",
     vehicleThemes: ["JDM", "tuner"],
     isLimitedEdition: true,
   },
   "kit-tamiya-porsche-rs": {
+    // TODO: Add model year/color only when source data provides reliable values.
     vehicleType: "car",
     vehicleBrand: "Porsche",
     vehicleModel: "911 Carrera RS 2.7",
+    vehicleSeries: "911",
     vehicleThemes: ["European classic", "German performance"],
   },
   "kit-aoshima-r32-group-a": {
+    // TODO: Add model year/color only when source data provides reliable values.
     vehicleType: "car",
     vehicleBrand: "Nissan",
     vehicleModel: "Skyline GT-R",
     vehicleGeneration: "R32 Group A",
+    vehicleSeries: "Skyline GT-R",
     vehicleThemes: ["JDM", "racing"],
     isRacingVehicle: true,
   },
   "kit-fujimi-rx7-spirit-r": {
+    // TODO: Add model year/color only when source data provides reliable values.
     vehicleType: "car",
     vehicleBrand: "Mazda",
     vehicleModel: "RX-7 Spirit R",
+    vehicleSeries: "RX-7",
     vehicleThemes: ["JDM", "tuner"],
   },
   "kit-hasegawa-peugeot-206-wrc": {
+    // TODO: Add model year/color only when source data provides reliable values.
     vehicleType: "rally_car",
     vehicleBrand: "Peugeot",
     vehicleModel: "206 WRC",
+    vehicleSeries: "206",
     vehicleThemes: ["rally", "racing"],
     isRacingVehicle: true,
   },
@@ -173,12 +189,25 @@ function getVehicleMetadata(product: ModelProduct) {
   return LEGACY_VEHICLE_METADATA[product.id] ?? getFallbackVehicleMetadata(product);
 }
 
-function getSeoTitle(product: ModelProduct) {
-  return `${product.name} ${product.scale} | Posterium`;
+function getSeoTitle(
+  product: ModelProduct,
+  modelManufacturer: string,
+  vehicle: LegacyVehicleMetadata,
+) {
+  return `${vehicle.vehicleBrand} ${vehicle.vehicleModel} ${product.scale} ${modelManufacturer} | Posterium`;
 }
 
-function getSeoDescription(product: ModelProduct, modelManufacturer: string) {
-  return `${product.story} ${modelManufacturer} · ${product.scale}.`;
+function getSeoDescription(
+  product: ModelProduct,
+  modelManufacturer: string,
+  vehicle: LegacyVehicleMetadata,
+) {
+  const categoryLabel =
+    product.category === "metalni"
+      ? "kolekcionarski metalni model"
+      : "model za sklapanje";
+
+  return `${vehicle.vehicleBrand} ${vehicle.vehicleModel} ${product.scale}, ${categoryLabel} proizvođača ${modelManufacturer}. ${product.story}`;
 }
 
 function getBaseCatalogFields(
@@ -202,6 +231,7 @@ function getBaseCatalogFields(
     compareAtPrice: null,
     costPrice: null,
     currency: "RSD",
+    // TODO: Keep SKU fields null until a real supplier or internal SKU exists.
     sku: null,
     originalSupplierSku: null,
     supplierId: null,
@@ -222,16 +252,20 @@ function getBaseCatalogFields(
     isRacingVehicle: vehicle.isRacingVehicle ?? false,
     isLimitedEdition: vehicle.isLimitedEdition ?? false,
     scale: product.scale,
-    seoTitle: getSeoTitle(product),
-    seoDescription: getSeoDescription(product, modelManufacturer),
-    canonicalUrl: null,
+    seoTitle: getSeoTitle(product, modelManufacturer, vehicle),
+    seoDescription: getSeoDescription(product, modelManufacturer, vehicle),
+    canonicalUrl: `/modeli/${product.category}/${product.slug}`,
     tags: [
       product.category,
+      product.category === "metalni" ? "diecast_model" : "buildable_model",
       modelManufacturer,
       vehicle.vehicleBrand,
+      vehicle.vehicleModel,
+      vehicle.vehicleGeneration ?? null,
+      vehicle.vehicleSeries ?? null,
       product.scale,
       ...((vehicle.vehicleThemes ?? []) as readonly string[]),
-    ],
+    ].filter((tag): tag is string => Boolean(tag)),
     source: {
       source: "content/models.ts",
       legacyCategory: product.category,
@@ -254,7 +288,8 @@ export function adaptMetalModelProduct(
     modelManufacturer,
     diecast: {
       material: product.material,
-      openingParts: "other",
+      // TODO: Opening parts are not encoded in current product seed data.
+      openingParts: null,
       hasRotatingWheels: null,
       hasSteerableWheels: null,
       packagingType: null,
