@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   getAvailabilityContent,
-  getModelByCategoryAndSlug,
   type ModelCategorySlug,
 } from "@/content/models";
 import { ModelInquiryPage } from "@/components/model-world/ModelInquiryPage";
-import { getResolvedModelByCategoryAndSlug } from "@/lib/owner/products";
+import {
+  getModelByCategoryAndSlugFromCatalog,
+  getResolvedModelByCategoryAndSlug,
+} from "@/lib/owner/products";
 
 function isCategory(value: string): value is ModelCategorySlug {
   return value === "metalni" || value === "sklapanje";
@@ -26,7 +28,7 @@ export async function generateMetadata({
     };
   }
 
-  const product = getModelByCategoryAndSlug(category, slug);
+  const product = getModelByCategoryAndSlugFromCatalog(category, slug);
   if (!product) {
     return {
       title: "Upit nije pronađen",

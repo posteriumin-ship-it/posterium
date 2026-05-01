@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getModelByCategoryAndSlug } from "@/content/models";
 import { ModelProductPage } from "@/components/model-world/ModelProductPage";
-import { getResolvedModelByCategoryAndSlug } from "@/lib/owner/products";
+import {
+  getModelByCategoryAndSlugFromCatalog,
+  getResolvedModelByCategoryAndSlug,
+} from "@/lib/owner/products";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getModelByCategoryAndSlug("sklapanje", slug);
+  const product = getModelByCategoryAndSlugFromCatalog("sklapanje", slug);
 
   if (!product) {
     return {

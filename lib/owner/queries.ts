@@ -1,11 +1,15 @@
 import {
   MODEL_CATEGORIES,
-  getAllModelProducts,
   getModelInquiryIntentOptions,
   type ModelAvailability,
   type ModelCategorySlug,
   type ModelProduct,
 } from "@/content/models";
+import { adaptCatalogProductToModelProduct } from "@/lib/catalog/adapters";
+import {
+  getAllCatalogProducts,
+  getCatalogProductByLegacyCategoryAndSlug,
+} from "@/lib/catalog/products";
 import { ensureOwnerSchema, getOwnerSql, hasOwnerDatabase } from "./db";
 import {
   type AnalyticsCountryConversionMetric,
@@ -89,7 +93,10 @@ function getCountryLabel(countryCode: string | null) {
 }
 
 const PRODUCT_LOOKUP = new Map(
-  getAllModelProducts().map((product) => [product.id, product] as const),
+  getAllCatalogProducts().map((product) => {
+    const modelProduct = adaptCatalogProductToModelProduct(product);
+    return [modelProduct.id, modelProduct] as const;
+  }),
 );
 
 function getProductCategoryLabel(productId: string) {
@@ -744,7 +751,6 @@ export function getProductByCategoryAndSlug(
   category: ModelCategorySlug,
   slug: string,
 ) {
-  return getAllModelProducts().find(
-    (product) => product.category === category && product.slug === slug,
-  );
+  const product = getCatalogProductByLegacyCategoryAndSlug(category, slug);
+  return product ? adaptCatalogProductToModelProduct(product) : undefined;
 }

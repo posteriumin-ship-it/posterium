@@ -1,12 +1,17 @@
 import {
   MODEL_CATEGORIES,
-  getAllModelProducts,
-  getFeaturedModelsByCategory,
-  getModelByCategoryAndSlug,
-  getModelsByCategory,
+  type KitModelProduct,
+  type MetalModelProduct,
   type ModelCategorySlug,
   type ModelProduct,
 } from "@/content/models";
+import { adaptCatalogProductToModelProduct } from "@/lib/catalog/adapters";
+import {
+  getAllCatalogProducts,
+  getCatalogProductByLegacyCategoryAndSlug,
+  getCatalogProductsByLegacyCategory,
+  getFeaturedCatalogProductsByLegacyCategory,
+} from "@/lib/catalog/products";
 import { ensureOwnerSchema, getOwnerSql } from "./db";
 import type {
   OwnerProductMetaRecord,
@@ -109,10 +114,30 @@ function applyOverride(
   };
 }
 
+export function getModelByCategoryAndSlugFromCatalog(
+  category: "metalni",
+  slug: string,
+): MetalModelProduct | undefined;
+export function getModelByCategoryAndSlugFromCatalog(
+  category: "sklapanje",
+  slug: string,
+): KitModelProduct | undefined;
+export function getModelByCategoryAndSlugFromCatalog(
+  category: ModelCategorySlug,
+  slug: string,
+): ModelProduct | undefined;
+export function getModelByCategoryAndSlugFromCatalog(
+  category: ModelCategorySlug,
+  slug: string,
+): ModelProduct | undefined {
+  const product = getCatalogProductByLegacyCategoryAndSlug(category, slug);
+  return product ? adaptCatalogProductToModelProduct(product) : undefined;
+}
+
 export async function getResolvedModelsByCategory(category: ModelCategorySlug) {
   const overrides = await getAvailabilityOverrideMap();
-  return getModelsByCategory(category).map((product) =>
-    applyOverride(product, overrides),
+  return getCatalogProductsByLegacyCategory(category).map((product) =>
+    applyOverride(adaptCatalogProductToModelProduct(product), overrides),
   );
 }
 
@@ -120,8 +145,8 @@ export async function getResolvedFeaturedModelsByCategory(
   category: ModelCategorySlug,
 ) {
   const overrides = await getAvailabilityOverrideMap();
-  return getFeaturedModelsByCategory(category).map((product) =>
-    applyOverride(product, overrides),
+  return getFeaturedCatalogProductsByLegacyCategory(category).map((product) =>
+    applyOverride(adaptCatalogProductToModelProduct(product), overrides),
   );
 }
 
@@ -129,7 +154,7 @@ export async function getResolvedModelByCategoryAndSlug(
   category: ModelCategorySlug,
   slug: string,
 ) {
-  const product = getModelByCategoryAndSlug(category, slug);
+  const product = getModelByCategoryAndSlugFromCatalog(category, slug);
   if (!product) return undefined;
 
   const overrides = await getAvailabilityOverrideMap();
@@ -164,8 +189,9 @@ export async function getOwnerProductRows(): Promise<OwnerProductRow[]> {
     getOwnerProductMetaMap(),
   ]);
 
-  return getAllModelProducts()
-    .map((product) => {
+  return getAllCatalogProducts()
+    .map((catalogProduct) => {
+      const product = adaptCatalogProductToModelProduct(catalogProduct);
       const override = overrides.get(product.id);
       const meta = productMeta.get(product.id);
 
