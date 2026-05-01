@@ -48,13 +48,13 @@ export function DomainSwitch({
               "[transition-timing-function:var(--ease-expo)] hover:-translate-y-px",
               variant === "warm" &&
                 active &&
-                "bg-ink-soft text-paper-warm shadow-[0_8px_16px_-12px_rgb(38_70_83_/_0.42)]",
+                "bg-accent text-paper-warm shadow-[0_8px_16px_-12px_rgb(255_106_61_/_0.32)]",
               variant === "warm" &&
                 !active &&
-                "text-ink-soft/62 hover:text-ink-soft",
+                "text-ink-soft/62 hover:text-accent",
               variant === "ivory" &&
                 active &&
-                "bg-ivory text-carbon shadow-[0_8px_16px_-12px_rgb(220_207_174_/_0.32)]",
+                "bg-accent text-paper-warm shadow-[0_8px_16px_-12px_rgb(255_106_61_/_0.32)]",
               variant === "ivory" &&
                 !active &&
                 "text-ivory/62 hover:text-ivory",

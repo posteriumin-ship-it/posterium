@@ -179,7 +179,7 @@ export function PosterHeader() {
             "[transition-timing-function:var(--ease-expo)]",
             heroTone
               ? "border-transparent bg-transparent shadow-none backdrop-blur-0"
-              : "border-ink-soft/10 bg-paper-warm/96 shadow-[0_16px_32px_-30px_rgb(0_0_0_/_0.18)] backdrop-blur-md",
+              : "border-accent/12 bg-paper-warm/96 shadow-[0_16px_32px_-30px_rgb(0_0_0_/_0.18)] backdrop-blur-md",
           )}
         >
           <div className="mx-auto flex h-full max-w-[var(--container-page)] items-center gap-4 px-5 md:px-8">
@@ -362,9 +362,7 @@ function PosterDomainToggle({
         className={cn(
           "inline-flex min-h-8 min-w-[82px] items-center justify-center rounded-full px-4",
           "caption text-[10px] tracking-[0.2em]",
-          heroTone
-            ? "bg-paper-warm text-ink-soft"
-            : "bg-ink-soft text-paper-warm",
+          "bg-accent text-paper-warm shadow-[0_8px_16px_-12px_rgb(255_106_61_/_0.32)]",
         )}
       >
         Posteri
@@ -376,7 +374,7 @@ function PosterDomainToggle({
           "caption text-[10px] tracking-[0.2em]",
           heroTone
             ? "text-paper-warm/62 hover:text-paper-warm"
-            : "text-ink-soft/62 hover:text-ink-soft",
+            : "text-ink-soft/62 hover:text-accent",
         )}
       >
         Autići
@@ -448,7 +446,7 @@ function HeaderIconLink({
         tone === "hero" &&
           "border-paper-warm/10 text-paper-warm/78 hover:bg-paper-warm/8 hover:text-paper-warm",
         tone === "warm" &&
-          "border-ink-soft/10 text-ink-soft/68 hover:bg-ink-soft/5 hover:text-ink-soft",
+          "border-ink-soft/10 text-ink-soft/68 hover:bg-accent/8 hover:text-ink-soft",
       )}
     >
       {children}

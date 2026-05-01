@@ -53,11 +53,11 @@ export function ModelHeader() {
       <header
         className={cn(
           "sticky top-0 z-50 w-full border-b",
-          "transition-[background-color,backdrop-filter,border-color] duration-[280ms]",
+          "transition-[border-color,box-shadow] duration-[360ms]",
           "[transition-timing-function:var(--ease-expo)]",
           scrolled
-            ? "border-ivory/10 bg-carbon/88 backdrop-blur-md"
-            : "border-transparent bg-carbon/0 backdrop-blur-0",
+            ? "header-scrolled border-accent/22"
+            : "header-glass border-ivory/8",
         )}
       >
         <div className="mx-auto flex h-16 max-w-[var(--container-page)] items-center gap-6 px-5 md:h-[72px] md:px-8">
@@ -96,7 +96,7 @@ export function ModelHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="caption text-[11px] tracking-[0.22em] text-ivory/54 transition-colors duration-[120ms] hover:text-ivory"
+                  className="caption text-[11px] tracking-[0.22em] text-ivory/54 transition-colors duration-[120ms] hover:text-accent"
                 >
                   {item.label}
                 </Link>
@@ -112,7 +112,7 @@ export function ModelHeader() {
               onClick={() => setMenuOpen((value) => !value)}
               aria-label={menuOpen ? "Zatvori meni" : "Otvori meni"}
               aria-expanded={menuOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ivory transition-colors duration-[120ms] hover:bg-ivory/5 md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ivory transition-colors duration-[120ms] hover:bg-accent/12 md:hidden"
             >
               <HamburgerIcon open={menuOpen} />
             </button>
@@ -122,7 +122,7 @@ export function ModelHeader() {
 
       {menuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-carbon md:hidden"
+          className="fixed inset-0 z-40 bg-carbon-soft md:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobilna navigacija za modele"
@@ -147,7 +147,7 @@ export function ModelHeader() {
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "font-serif py-3 text-[30px] leading-tight",
-                      active ? "text-ivory" : "text-ivory/70",
+                      active ? "text-accent" : "text-ivory/70",
                     )}
                   >
                     {item.label}
@@ -214,7 +214,7 @@ function HeaderNavLink({
       className={cn(
         "caption relative py-2 text-[11px] tracking-[0.22em]",
         "transition-colors duration-[120ms]",
-        active ? "text-ivory" : "text-ivory/66 hover:text-ivory",
+        active ? "text-accent" : "text-ivory/62 hover:text-accent",
       )}
       aria-current={active ? "page" : undefined}
     >
@@ -222,7 +222,7 @@ function HeaderNavLink({
       {active && (
         <span
           aria-hidden="true"
-          className="absolute inset-x-2 -bottom-[1px] h-px bg-ivory/72"
+          className="absolute inset-x-2 -bottom-[1px] h-px bg-accent"
         />
       )}
     </Link>
