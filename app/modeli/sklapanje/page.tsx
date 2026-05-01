@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ModelListingPage } from "@/components/model-world/ModelListingPage";
+import type { CatalogFilterSearchParams } from "@/lib/catalog/filters";
 
 export const metadata: Metadata = {
   title: "Modeli za sklapanje",
@@ -9,6 +10,15 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function KitModelsPage() {
-  return <ModelListingPage category="sklapanje" />;
+export default async function KitModelsPage({
+  searchParams,
+}: {
+  searchParams: Promise<CatalogFilterSearchParams>;
+}) {
+  return (
+    <ModelListingPage
+      category="sklapanje"
+      searchParams={await searchParams}
+    />
+  );
 }

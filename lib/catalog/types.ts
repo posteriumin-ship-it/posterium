@@ -118,6 +118,14 @@ export type CatalogProduct =
   | CatalogDiecastModelProduct
   | CatalogBuildableModelProduct;
 
+export interface CatalogPieceCountRangeOption {
+  value: string;
+  label: string;
+  min: number | null;
+  max: number | null;
+  count: number;
+}
+
 export interface CatalogFilterOptions {
   productFamilies: readonly ProductFamily[];
   productTypes: readonly CatalogProductType[];
@@ -127,5 +135,7 @@ export interface CatalogFilterOptions {
   scales: readonly string[];
   themes: readonly string[];
   availability: readonly CatalogAvailabilityStatus[];
+  statuses: readonly CatalogProductStatus[];
   buildableDifficulties: readonly BuildableDifficulty[];
+  pieceCountRanges: readonly CatalogPieceCountRangeOption[];
 }

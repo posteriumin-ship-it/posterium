@@ -5,17 +5,41 @@ import {
   MODEL_CATEGORY_ORDER,
   type ModelCategorySlug,
 } from "@/content/models";
-import { getResolvedModelsByCategory } from "@/lib/owner/products";
+import {
+  filterCatalogProducts,
+  formatAvailabilityFilterLabel,
+  formatDifficultyFilterLabel,
+  formatStatusFilterLabel,
+  formatThemeFilterLabel,
+  formatVehicleTypeFilterLabel,
+  getActiveCatalogFilterCount,
+  getCatalogFilterValueSlug,
+  parseCatalogProductFilters,
+  type CatalogFilterParamKey,
+  type CatalogFilterSearchParams,
+} from "@/lib/catalog/filters";
+import {
+  getCatalogFilterOptions,
+  getCatalogProductsByLegacyCategory,
+} from "@/lib/catalog/products";
+import { getResolvedModelsForCatalogProducts } from "@/lib/owner/products";
 import { cn } from "@/lib/utils/cn";
 import { ProductCard } from "./ProductCard";
 
 export async function ModelListingPage({
   category,
+  searchParams,
 }: {
   category: ModelCategorySlug;
+  searchParams?: CatalogFilterSearchParams;
 }) {
   const definition = MODEL_CATEGORIES[category];
-  const products = await getResolvedModelsByCategory(category);
+  const catalogProducts = getCatalogProductsByLegacyCategory(category);
+  const filters = parseCatalogProductFilters(searchParams);
+  const activeFilterCount = getActiveCatalogFilterCount(filters);
+  const filterOptions = getCatalogFilterOptions(catalogProducts);
+  const filteredCatalogProducts = filterCatalogProducts(catalogProducts, filters);
+  const products = await getResolvedModelsForCatalogProducts(filteredCatalogProducts);
   const otherCategory =
     category === "metalni" ? MODEL_CATEGORIES.sklapanje : MODEL_CATEGORIES.metalni;
 
@@ -106,13 +130,44 @@ export async function ModelListingPage({
         </div>
       </section>
 
+      <CatalogFilterStrip
+        category={category}
+        searchParams={searchParams}
+        filters={filters}
+        activeFilterCount={activeFilterCount}
+        totalCount={catalogProducts.length}
+        filteredCount={products.length}
+        options={filterOptions}
+      />
+
       <section className="relative">
         <div className="mx-auto max-w-[var(--container-page)] px-6 py-14 md:px-10 md:py-18">
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {products.length > 0 ? (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-[3px] border border-ivory/10 bg-carbon-soft/88 p-7 md:p-8">
+              <p className="caption text-ivory/46">Nema rezultata</p>
+              <h2 className="mt-4 font-serif text-[30px] leading-[1.08] text-ivory">
+                Nema modela za izabrane filtere.
+              </h2>
+              <p className="mt-4 max-w-[58ch] font-serif text-[16px] leading-[1.62] text-ivory/72">
+                Probaj širi izbor ili resetuj filtere da se vrati cela
+                kategorija.
+              </p>
+              <Link
+                href={definition.href}
+                className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full border border-ivory/14 px-5 text-ivory transition-[transform,border-color,background-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:border-ivory/24 hover:bg-ivory/[0.04]"
+              >
+                <span className="caption text-[12px] tracking-[0.22em]">
+                  Resetuj filtere
+                </span>
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -175,6 +230,303 @@ export async function ModelListingPage({
       </section>
     </main>
   );
+}
+
+interface FilterChipOption {
+  value: string;
+  label: string;
+}
+
+function CatalogFilterStrip({
+  category,
+  searchParams,
+  filters,
+  activeFilterCount,
+  totalCount,
+  filteredCount,
+  options,
+}: {
+  category: ModelCategorySlug;
+  searchParams: CatalogFilterSearchParams | undefined;
+  filters: ReturnType<typeof parseCatalogProductFilters>;
+  activeFilterCount: number;
+  totalCount: number;
+  filteredCount: number;
+  options: ReturnType<typeof getCatalogFilterOptions>;
+}) {
+  const groups =
+    category === "metalni"
+      ? [
+          createFilterGroup(
+            "modelManufacturer",
+            "Proizvođač modela",
+            options.modelManufacturers.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: value,
+            })),
+          ),
+          createFilterGroup(
+            "vehicleBrand",
+            "Marka vozila",
+            options.vehicleBrands.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: value,
+            })),
+          ),
+          createFilterGroup(
+            "vehicleType",
+            "Tip vozila",
+            options.vehicleTypes.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatVehicleTypeFilterLabel(value),
+            })),
+          ),
+          createFilterGroup(
+            "scale",
+            "Skala",
+            options.scales.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: value,
+            })),
+          ),
+          createFilterGroup(
+            "theme",
+            "Tema",
+            options.themes.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatThemeFilterLabel(value),
+            })),
+          ),
+          createFilterGroup(
+            "availability",
+            "Dostupnost",
+            options.availability.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatAvailabilityFilterLabel(value),
+            })),
+          ),
+          createFilterGroup(
+            "status",
+            "Status",
+            options.statuses.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatStatusFilterLabel(value),
+            })),
+          ),
+        ]
+      : [
+          createFilterGroup(
+            "vehicleBrand",
+            "Marka vozila",
+            options.vehicleBrands.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: value,
+            })),
+          ),
+          createFilterGroup(
+            "vehicleType",
+            "Tip vozila",
+            options.vehicleTypes.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatVehicleTypeFilterLabel(value),
+            })),
+          ),
+          createFilterGroup(
+            "pieceCount",
+            "Broj delova",
+            options.pieceCountRanges.map((range) => ({
+              value: range.value,
+              label: range.label,
+            })),
+          ),
+          createFilterGroup(
+            "difficulty",
+            "Težina",
+            options.buildableDifficulties.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatDifficultyFilterLabel(value),
+            })),
+          ),
+          createFilterGroup(
+            "availability",
+            "Dostupnost",
+            options.availability.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatAvailabilityFilterLabel(value),
+            })),
+          ),
+          createFilterGroup(
+            "status",
+            "Status",
+            options.statuses.map((value) => ({
+              value: getCatalogFilterValueSlug(value),
+              label: formatStatusFilterLabel(value),
+            })),
+          ),
+        ];
+
+  const visibleGroups = groups.filter((group) => {
+    const activeValues = getActiveFilterValues(filters, group.paramKey);
+    return group.options.length > 1 || activeValues.length > 0;
+  });
+
+  if (visibleGroups.length === 0) return null;
+
+  return (
+    <section className="border-b border-ivory/10 bg-carbon-soft/35">
+      <div className="mx-auto max-w-[var(--container-page)] px-6 py-6 md:px-10">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="caption text-ivory/46">Filteri</p>
+            <p className="mt-2 font-serif text-[15px] leading-[1.5] text-ivory/64">
+              {activeFilterCount > 0
+                ? `${filteredCount} od ${totalCount} modela u izboru`
+                : `${totalCount} modela u kategoriji`}
+            </p>
+          </div>
+
+          {activeFilterCount > 0 && (
+            <Link
+              href={MODEL_CATEGORIES[category].href}
+              className="inline-flex min-h-10 w-fit items-center rounded-full border border-ivory/14 px-4 text-ivory transition-[transform,border-color,background-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:border-ivory/24 hover:bg-ivory/[0.04]"
+            >
+              <span className="caption text-[11px] tracking-[0.22em]">
+                Resetuj filtere
+              </span>
+            </Link>
+          )}
+        </div>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
+          {visibleGroups.map((group) => (
+            <FilterGroup
+              key={group.paramKey}
+              category={category}
+              searchParams={searchParams}
+              filters={filters}
+              paramKey={group.paramKey}
+              label={group.label}
+              options={group.options}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function createFilterGroup(
+  paramKey: CatalogFilterParamKey,
+  label: string,
+  options: readonly FilterChipOption[],
+) {
+  return {
+    paramKey,
+    label,
+    options,
+  };
+}
+
+function FilterGroup({
+  category,
+  searchParams,
+  filters,
+  paramKey,
+  label,
+  options,
+}: {
+  category: ModelCategorySlug;
+  searchParams: CatalogFilterSearchParams | undefined;
+  filters: ReturnType<typeof parseCatalogProductFilters>;
+  paramKey: CatalogFilterParamKey;
+  label: string;
+  options: readonly FilterChipOption[];
+}) {
+  const activeValues = getActiveFilterValues(filters, paramKey);
+
+  return (
+    <div>
+      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
+        {label}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {options.map((option) => {
+          const active = activeValues.includes(option.value);
+
+          return (
+            <Link
+              key={option.value}
+              href={buildFilterHref({
+                category,
+                searchParams,
+                paramKey,
+                value: option.value,
+                active,
+              })}
+              aria-current={active ? "true" : undefined}
+              className={cn(
+                "inline-flex min-h-9 items-center rounded-full border px-3",
+                "font-mono text-[10px] uppercase tracking-[0.14em]",
+                "transition-[transform,background-color,border-color,color] duration-[var(--duration-short)]",
+                "[transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5",
+                active
+                  ? "border-ivory bg-ivory text-carbon"
+                  : "border-ivory/12 bg-carbon/30 text-ivory/66 hover:border-ivory/24 hover:bg-ivory/[0.04] hover:text-ivory",
+              )}
+            >
+              {option.label}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function getActiveFilterValues(
+  filters: ReturnType<typeof parseCatalogProductFilters>,
+  paramKey: CatalogFilterParamKey,
+) {
+  if (paramKey === "pieceCount") {
+    return filters.pieceCount ? [filters.pieceCount.value] : [];
+  }
+
+  return filters[paramKey];
+}
+
+function buildFilterHref({
+  category,
+  searchParams,
+  paramKey,
+  value,
+  active,
+}: {
+  category: ModelCategorySlug;
+  searchParams: CatalogFilterSearchParams | undefined;
+  paramKey: CatalogFilterParamKey;
+  value: string;
+  active: boolean;
+}) {
+  const params = new URLSearchParams();
+
+  for (const [key, paramValue] of Object.entries(searchParams ?? {})) {
+    if (paramValue === undefined || key === paramKey) continue;
+
+    if (Array.isArray(paramValue)) {
+      for (const item of paramValue) {
+        if (item) params.append(key, item);
+      }
+    } else if (paramValue) {
+      params.set(key, paramValue);
+    }
+  }
+
+  if (!active) {
+    params.set(paramKey, value);
+  }
+
+  const query = params.toString();
+  return `${MODEL_CATEGORIES[category].href}${query ? `?${query}` : ""}`;
 }
 
 function ListingMeta({

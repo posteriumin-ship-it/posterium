@@ -12,6 +12,7 @@ import {
   getCatalogProductsByLegacyCategory,
   getFeaturedCatalogProductsByLegacyCategory,
 } from "@/lib/catalog/products";
+import type { CatalogProduct } from "@/lib/catalog/types";
 import { ensureOwnerSchema, getOwnerSql } from "./db";
 import type {
   OwnerProductMetaRecord,
@@ -134,19 +135,26 @@ export function getModelByCategoryAndSlugFromCatalog(
   return product ? adaptCatalogProductToModelProduct(product) : undefined;
 }
 
-export async function getResolvedModelsByCategory(category: ModelCategorySlug) {
+export async function getResolvedModelsForCatalogProducts(
+  products: readonly CatalogProduct[],
+) {
   const overrides = await getAvailabilityOverrideMap();
-  return getCatalogProductsByLegacyCategory(category).map((product) =>
+  return products.map((product) =>
     applyOverride(adaptCatalogProductToModelProduct(product), overrides),
+  );
+}
+
+export async function getResolvedModelsByCategory(category: ModelCategorySlug) {
+  return getResolvedModelsForCatalogProducts(
+    getCatalogProductsByLegacyCategory(category),
   );
 }
 
 export async function getResolvedFeaturedModelsByCategory(
   category: ModelCategorySlug,
 ) {
-  const overrides = await getAvailabilityOverrideMap();
-  return getFeaturedCatalogProductsByLegacyCategory(category).map((product) =>
-    applyOverride(adaptCatalogProductToModelProduct(product), overrides),
+  return getResolvedModelsForCatalogProducts(
+    getFeaturedCatalogProductsByLegacyCategory(category),
   );
 }
 
