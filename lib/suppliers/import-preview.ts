@@ -76,6 +76,8 @@ export interface SupplierImportPreviewInput {
   importBatchId?: string | null;
   rows: readonly SupplierImportRawRow[];
   columnMapping?: SupplierImportColumnMapping;
+  defaultProductFamily?: ProductFamily | string | null;
+  defaultProductType?: CatalogProductType | string | null;
   catalogProducts?: readonly CatalogProduct[];
 }
 
@@ -165,6 +167,8 @@ function getMappedImportedProduct(input: {
   importBatchId: string | null;
   row: SupplierImportRawRow;
   mapping: SupplierImportColumnMapping;
+  defaultProductFamily: ProductFamily | string | null;
+  defaultProductType: CatalogProductType | string | null;
 }): ImportedSupplierProduct {
   return {
     supplierId: input.supplierId,
@@ -187,8 +191,12 @@ function getMappedImportedProduct(input: {
     vehicleBrand: getTextValue(input.row, "vehicleBrand", input.mapping),
     vehicleModel: getTextValue(input.row, "vehicleModel", input.mapping),
     vehicleType: getTextValue(input.row, "vehicleType", input.mapping),
-    productFamily: getTextValue(input.row, "productFamily", input.mapping),
-    productType: getTextValue(input.row, "productType", input.mapping),
+    productFamily:
+      getTextValue(input.row, "productFamily", input.mapping) ??
+      input.defaultProductFamily,
+    productType:
+      getTextValue(input.row, "productType", input.mapping) ??
+      input.defaultProductType,
     scale: getTextValue(input.row, "scale", input.mapping),
     year: getNumericOrTextValue(input.row, "year", input.mapping),
     color: getTextValue(input.row, "color", input.mapping),
@@ -447,6 +455,8 @@ function createPreviewRow(input: {
   importSourceId: string | null;
   importBatchId: string | null;
   columnMapping: SupplierImportColumnMapping;
+  defaultProductFamily: ProductFamily | string | null;
+  defaultProductType: CatalogProductType | string | null;
   catalogProducts: readonly CatalogProduct[];
 }): SupplierImportPreviewRow {
   const importedProduct = getMappedImportedProduct({
@@ -455,6 +465,8 @@ function createPreviewRow(input: {
     importBatchId: input.importBatchId,
     row: input.row,
     mapping: input.columnMapping,
+    defaultProductFamily: input.defaultProductFamily,
+    defaultProductType: input.defaultProductType,
   });
   const normalizedProduct = normalizeImportedSupplierProduct(importedProduct);
   const productIssues = getMappedProductIssues({
@@ -525,6 +537,8 @@ export function createSupplierImportPreview(
   const importSourceId = input.importSourceId ?? null;
   const importBatchId = input.importBatchId ?? null;
   const columnMapping = input.columnMapping ?? {};
+  const defaultProductFamily = input.defaultProductFamily ?? null;
+  const defaultProductType = input.defaultProductType ?? null;
   const catalogProducts = input.catalogProducts ?? getAllCatalogProducts();
   const rows = input.rows.map((row, index) =>
     createPreviewRow({
@@ -534,6 +548,8 @@ export function createSupplierImportPreview(
       importSourceId,
       importBatchId,
       columnMapping,
+      defaultProductFamily,
+      defaultProductType,
       catalogProducts,
     }),
   );
