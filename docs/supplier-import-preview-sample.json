@@ -1,0 +1,59 @@
+{
+  "_note": "Developer testing only. This payload uses fictional supplier rows and does not persist or mutate products.",
+  "supplierName": "Developer Test Supplier",
+  "sourceName": "Manual JSON Preview",
+  "columnMapping": {
+    "title": "Title",
+    "sku": "SKU",
+    "modelManufacturer": "Model Manufacturer",
+    "vehicleBrand": "Vehicle Brand",
+    "vehicleModel": "Vehicle Model",
+    "scale": "Scale",
+    "productFamily": "Product Family",
+    "productType": "Product Type",
+    "price": "Price",
+    "currency": "Currency",
+    "stockStatus": "Stock"
+  },
+  "rows": [
+    {
+      "Title": "Porsche 911 GT3 RS (992)",
+      "SKU": "DEV-AA-911-992",
+      "Model Manufacturer": "AUTOart",
+      "Vehicle Brand": "Porsche",
+      "Vehicle Model": "911 GT3 RS 992",
+      "Scale": "1:18",
+      "Product Family": "diecast_model",
+      "Product Type": "diecast_car",
+      "Price": 18990,
+      "Currency": "RSD",
+      "Stock": "available"
+    },
+    {
+      "Title": "Porsche 911 Carrera RS 2.7",
+      "SKU": "DEV-TAM-911-RS",
+      "Model Manufacturer": "Tamiya",
+      "Vehicle Brand": "Porsche",
+      "Vehicle Model": "911 Carrera RS 2.7",
+      "Scale": "1:24",
+      "Product Family": "buildable_model",
+      "Product Type": "buildable_car_kit",
+      "Price": 4990,
+      "Currency": "RSD",
+      "Stock": "in_stock"
+    },
+    {
+      "Title": "Mercedes-Benz 190E Evo II",
+      "SKU": null,
+      "Model Manufacturer": "Example Maker",
+      "Vehicle Brand": "Mercedes-Benz",
+      "Vehicle Model": "190E Evo II",
+      "Scale": "",
+      "Product Family": "diecast_model",
+      "Product Type": "diecast_car",
+      "Price": 12990,
+      "Currency": "RSD",
+      "Stock": "unknown"
+    }
+  ]
+}
