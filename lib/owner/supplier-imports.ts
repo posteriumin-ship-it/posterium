@@ -6,6 +6,16 @@ import type {
 } from "@/lib/suppliers/import-preview";
 import { ensureOwnerSchema, getOwnerSql } from "./db";
 
+export const SUPPLIER_IMPORT_ROW_REVIEW_STATUSES = [
+  "pending",
+  "approved",
+  "rejected",
+  "ignored",
+] as const;
+
+export type SupplierImportRowReviewStatus =
+  (typeof SUPPLIER_IMPORT_ROW_REVIEW_STATUSES)[number];
+
 export interface SaveSupplierImportPreviewInput {
   supplierName: string;
   sourceName: string;
@@ -30,6 +40,10 @@ export interface OwnerSupplierImportRowRecord {
   batchId: string;
   rowIndex: number;
   status: string;
+  reviewStatus: SupplierImportRowReviewStatus;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  reviewNote: string | null;
   rawRow: unknown;
   importedProduct: unknown;
   normalizedProduct: unknown;
@@ -44,10 +58,31 @@ export interface OwnerSupplierImportBatchDetail {
   rows: OwnerSupplierImportRowRecord[];
 }
 
+export interface UpdateSupplierImportRowReviewStatusInput {
+  rowId: string;
+  status: SupplierImportRowReviewStatus;
+  note?: string | null;
+  reviewedBy?: string | null;
+}
+
+export interface OwnerSupplierImportRowReviewRecord {
+  id: string;
+  batchId: string;
+  reviewStatus: SupplierImportRowReviewStatus;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  reviewNote: string | null;
+}
+
 function toIsoString(value: unknown) {
   return value instanceof Date
     ? value.toISOString()
     : new Date(String(value)).toISOString();
+}
+
+function toNullableIsoString(value: unknown) {
+  if (value === null || value === undefined) return null;
+  return toIsoString(value);
 }
 
 function toJsonValue(value: unknown): postgres.JSONValue {
@@ -106,6 +141,10 @@ function normalizeImportRow(
     batchId: String(row.batch_id),
     rowIndex: Number(row.row_index),
     status: String(row.status),
+    reviewStatus: normalizeReviewStatus(row.review_status),
+    reviewedAt: toNullableIsoString(row.reviewed_at),
+    reviewedBy: typeof row.reviewed_by === "string" ? row.reviewed_by : null,
+    reviewNote: typeof row.review_note === "string" ? row.review_note : null,
     rawRow: row.raw_row,
     importedProduct: row.imported_product ?? null,
     normalizedProduct: row.normalized_product ?? null,
@@ -116,6 +155,19 @@ function normalizeImportRow(
   };
 }
 
+function normalizeRowReview(
+  row: Record<string, unknown>,
+): OwnerSupplierImportRowReviewRecord {
+  return {
+    id: String(row.id),
+    batchId: String(row.batch_id),
+    reviewStatus: normalizeReviewStatus(row.review_status),
+    reviewedAt: toNullableIsoString(row.reviewed_at),
+    reviewedBy: typeof row.reviewed_by === "string" ? row.reviewed_by : null,
+    reviewNote: typeof row.review_note === "string" ? row.review_note : null,
+  };
+}
+
 function getSafeText(value: string, fallback: string) {
   const trimmed = value.trim();
   return trimmed ? trimmed : fallback;
@@ -123,6 +175,18 @@ function getSafeText(value: string, fallback: string) {
 
 function createRowId(batchId: string, row: SupplierImportPreviewRow) {
   return `${batchId}:row:${row.rowIndex}`;
+}
+
+export function isSupplierImportRowReviewStatus(
+  value: string,
+): value is SupplierImportRowReviewStatus {
+  return SUPPLIER_IMPORT_ROW_REVIEW_STATUSES.some((status) => status === value);
+}
+
+function normalizeReviewStatus(value: unknown): SupplierImportRowReviewStatus {
+  return typeof value === "string" && isSupplierImportRowReviewStatus(value)
+    ? value
+    : "pending";
 }
 
 export async function saveSupplierImportPreview(
@@ -259,4 +323,46 @@ export async function getSupplierImportBatchById(
     batch: normalizeBatchRow(batchRows[0]),
     rows: rowRows.map((row) => normalizeImportRow(row)),
   };
+}
+
+export async function updateSupplierImportRowReviewStatus(
+  input: UpdateSupplierImportRowReviewStatusInput,
+): Promise<OwnerSupplierImportRowReviewRecord | null> {
+  const sql = getOwnerSql();
+  if (!sql) {
+    throw new Error("Owner database is not configured.");
+  }
+
+  await ensureOwnerSchema();
+
+  const rowId = input.rowId.trim();
+  const reviewNote = input.note?.trim() || null;
+  const reviewedBy = input.reviewedBy?.trim() || null;
+
+  const rows = await sql`
+    update supplier_import_rows
+    set
+      review_status = ${input.status},
+      reviewed_at = case
+        when ${input.status} = 'pending' then null
+        else now()
+      end,
+      reviewed_by = case
+        when ${input.status} = 'pending' then null
+        else ${reviewedBy}
+      end,
+      review_note = ${reviewNote}
+    where id = ${rowId}
+    returning
+      id,
+      batch_id,
+      review_status,
+      reviewed_at,
+      reviewed_by,
+      review_note
+  `;
+
+  if (!rows[0]) return null;
+
+  return normalizeRowReview(rows[0]);
 }

@@ -12,6 +12,7 @@ import {
   OwnerShell,
   formatOwnerDate,
 } from "@/components/owner/OwnerShell";
+import { SupplierImportRowReviewActions } from "@/components/owner/SupplierImportRowReviewActions";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -193,6 +194,40 @@ function RowIssues({ issues }: { issues: string[] }) {
   );
 }
 
+function RowReview({ row }: { row: OwnerSupplierImportRowRecord }) {
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="font-serif text-[15px] leading-[1.5] text-ivory/82">
+          {row.reviewStatus}
+        </p>
+        {row.reviewedAt ? (
+          <p className="mt-1 font-serif text-[13px] leading-[1.45] text-ivory/54">
+            {formatOwnerDate(row.reviewedAt)}
+          </p>
+        ) : null}
+        {row.reviewedBy ? (
+          <p className="mt-1 font-mono text-[11px] leading-[1.45] text-ivory/42">
+            {row.reviewedBy}
+          </p>
+        ) : null}
+      </div>
+
+      {row.reviewNote ? (
+        <p className="rounded-[3px] border border-ivory/10 bg-carbon-soft/70 p-3 font-serif text-[13px] leading-[1.45] text-ivory/64">
+          {row.reviewNote}
+        </p>
+      ) : null}
+
+      <SupplierImportRowReviewActions
+        rowId={row.id}
+        currentStatus={row.reviewStatus}
+        reviewNote={row.reviewNote}
+      />
+    </div>
+  );
+}
+
 function ImportRowsTable({ rows }: { rows: OwnerSupplierImportRowRecord[] }) {
   if (rows.length === 0) {
     return (
@@ -229,6 +264,9 @@ function ImportRowsTable({ rows }: { rows: OwnerSupplierImportRowRecord[] }) {
               Issues
             </th>
             <th className="border-b border-ivory/10 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/40">
+              Review
+            </th>
+            <th className="border-b border-ivory/10 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/40">
               Changes
             </th>
           </tr>
@@ -256,6 +294,9 @@ function ImportRowsTable({ rows }: { rows: OwnerSupplierImportRowRecord[] }) {
               </td>
               <td className="min-w-[260px] border-b border-ivory/10 px-4 py-4 font-serif text-[14px] leading-[1.45]">
                 <RowIssues issues={getRowIssues(row)} />
+              </td>
+              <td className="min-w-[320px] border-b border-ivory/10 px-4 py-4">
+                <RowReview row={row} />
               </td>
               <td className="min-w-[320px] border-b border-ivory/10 px-4 py-4">
                 <p className="mb-3 font-serif text-[15px] leading-[1.5] text-ivory/72">

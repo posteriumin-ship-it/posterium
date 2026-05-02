@@ -125,6 +125,10 @@ export async function ensureOwnerSchema() {
           match jsonb,
           changes jsonb not null,
           issues jsonb not null,
+          review_status text not null default 'pending',
+          reviewed_at timestamptz,
+          reviewed_by text,
+          review_note text,
           created_at timestamptz not null default now(),
           unique (batch_id, row_index)
         )
@@ -149,6 +153,22 @@ export async function ensureOwnerSchema() {
       await sql`
         alter table owner_events
         add column if not exists source text
+      `;
+      await sql`
+        alter table supplier_import_rows
+        add column if not exists review_status text not null default 'pending'
+      `;
+      await sql`
+        alter table supplier_import_rows
+        add column if not exists reviewed_at timestamptz
+      `;
+      await sql`
+        alter table supplier_import_rows
+        add column if not exists reviewed_by text
+      `;
+      await sql`
+        alter table supplier_import_rows
+        add column if not exists review_note text
       `;
 
       await sql`
@@ -207,6 +227,10 @@ export async function ensureOwnerSchema() {
       await sql`
         create index if not exists supplier_import_rows_batch_row_idx
         on supplier_import_rows (batch_id, row_index)
+      `;
+      await sql`
+        create index if not exists supplier_import_rows_review_status_idx
+        on supplier_import_rows (review_status)
       `;
     })().catch((error) => {
       schemaPromise = null;
