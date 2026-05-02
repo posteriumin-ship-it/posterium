@@ -186,9 +186,12 @@ export default async function OwnerSupplierImportBatchesPage() {
                         ) : null}
                       </td>
                       <td className="border-b border-ivory/10 px-4 py-4 text-right">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/40">
-                          Detalj uskoro
-                        </span>
+                        <Link
+                          href={`/owner/dobavljaci/importi/${batch.id}`}
+                          className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/62 transition-colors duration-[120ms] hover:text-ivory"
+                        >
+                          Detalj
+                        </Link>
                       </td>
                     </tr>
                   ))}
