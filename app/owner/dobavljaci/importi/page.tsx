@@ -30,7 +30,7 @@ function BatchCount({
   value,
 }: {
   label: string;
-  value: number;
+  value: string | number;
 }) {
   return (
     <span className="block whitespace-nowrap">
@@ -125,7 +125,10 @@ export default async function OwnerSupplierImportBatchesPage() {
                       Matches
                     </th>
                     <th className="border-b border-ivory/10 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/40">
-                      Review
+                      Suggestions
+                    </th>
+                    <th className="border-b border-ivory/10 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/40">
+                      Row review
                     </th>
                     <th className="border-b border-ivory/10 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/40">
                       Batch ID
@@ -175,6 +178,28 @@ export default async function OwnerSupplierImportBatchesPage() {
                         <BatchCount
                           label="new"
                           value={batch.newProductCandidates}
+                        />
+                      </td>
+                      <td className="border-b border-ivory/10 px-4 py-4 font-serif text-[15px] leading-[1.5]">
+                        <BatchCount
+                          label="pending"
+                          value={batch.pendingReviewRows}
+                        />
+                        <BatchCount
+                          label="approved"
+                          value={batch.approvedReviewRows}
+                        />
+                        <BatchCount
+                          label="rejected"
+                          value={batch.rejectedReviewRows}
+                        />
+                        <BatchCount
+                          label="ignored"
+                          value={batch.ignoredReviewRows}
+                        />
+                        <BatchCount
+                          label="progress"
+                          value={`${batch.reviewProgressPercent}%`}
                         />
                       </td>
                       <td className="border-b border-ivory/10 px-4 py-4 font-mono text-[12px] leading-[1.5] text-ivory/58">

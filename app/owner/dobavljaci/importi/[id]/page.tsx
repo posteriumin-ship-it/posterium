@@ -144,6 +144,18 @@ function SummaryGrid({ batch }: { batch: OwnerSupplierImportBatchRecord }) {
       <SummaryItem label="Created" value={formatOwnerDate(batch.createdAt)} />
       <SummaryItem label="Supplier" value={batch.supplierName} />
       <SummaryItem label="Source" value={batch.sourceName} />
+      <SummaryItem
+        label="Review progress"
+        value={`${batch.reviewProgressPercent}%`}
+      />
+      <SummaryItem label="Pending review" value={batch.pendingReviewRows} />
+      <SummaryItem label="Approved review" value={batch.approvedReviewRows} />
+      <SummaryItem label="Rejected review" value={batch.rejectedReviewRows} />
+      <SummaryItem label="Ignored review" value={batch.ignoredReviewRows} />
+      <SummaryItem
+        label="Reviewed rows"
+        value={`${batch.reviewedRows}/${batch.reviewTotalRows}`}
+      />
       <SummaryItem label="Total rows" value={batch.totalRows} />
       <SummaryItem label="Normalized rows" value={batch.normalizedRows} />
       <SummaryItem label="Invalid rows" value={batch.invalidRows} />

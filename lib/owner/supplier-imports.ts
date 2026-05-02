@@ -23,8 +23,19 @@ export interface SaveSupplierImportPreviewInput {
   createdBy?: string | null;
 }
 
+export interface OwnerSupplierImportBatchReviewSummary {
+  pendingReviewRows: number;
+  approvedReviewRows: number;
+  rejectedReviewRows: number;
+  ignoredReviewRows: number;
+  reviewedRows: number;
+  reviewTotalRows: number;
+  reviewProgressPercent: number;
+}
+
 export interface OwnerSupplierImportBatchRecord
-  extends SupplierImportPreviewSummary {
+  extends SupplierImportPreviewSummary,
+    OwnerSupplierImportBatchReviewSummary {
   id: string;
   supplierName: string;
   sourceName: string;
@@ -104,10 +115,35 @@ function normalizeSummary(value: unknown): SupplierImportPreviewSummary {
   };
 }
 
+function normalizeReviewSummary(
+  row: Record<string, unknown>,
+): OwnerSupplierImportBatchReviewSummary {
+  const pendingReviewRows = Number(row.pending_review_rows ?? 0);
+  const approvedReviewRows = Number(row.approved_review_rows ?? 0);
+  const rejectedReviewRows = Number(row.rejected_review_rows ?? 0);
+  const ignoredReviewRows = Number(row.ignored_review_rows ?? 0);
+  const reviewedRows = Number(row.reviewed_rows ?? 0);
+  const reviewTotalRows = Number(row.review_total_rows ?? 0);
+  const rawProgressPercent = Number(row.review_progress_percent ?? 0);
+
+  return {
+    pendingReviewRows,
+    approvedReviewRows,
+    rejectedReviewRows,
+    ignoredReviewRows,
+    reviewedRows,
+    reviewTotalRows,
+    reviewProgressPercent: Number.isFinite(rawProgressPercent)
+      ? rawProgressPercent
+      : 0,
+  };
+}
+
 function normalizeBatchRow(
   row: Record<string, unknown>,
 ): OwnerSupplierImportBatchRecord {
   const previewSummary = normalizeSummary(row.preview_summary);
+  const reviewSummary = normalizeReviewSummary(row);
 
   return {
     id: String(row.id),
@@ -123,6 +159,7 @@ function normalizeBatchRow(
     lowConfidenceMatches: Number(row.low_confidence_matches),
     manualReviewRequired: Number(row.manual_review_required),
     newProductCandidates: Number(row.new_product_candidates),
+    ...reviewSummary,
     previewSummary,
     rawPreview:
       row.raw_preview && typeof row.raw_preview === "object"
@@ -276,7 +313,16 @@ export async function saveSupplierImportPreview(
     return batchRows;
   });
 
-  return normalizeBatchRow(batch);
+  return normalizeBatchRow({
+    ...batch,
+    pending_review_rows: input.preview.rows.length,
+    approved_review_rows: 0,
+    rejected_review_rows: 0,
+    ignored_review_rows: 0,
+    reviewed_rows: 0,
+    review_total_rows: input.preview.rows.length,
+    review_progress_percent: 0,
+  });
 }
 
 export async function getSupplierImportBatches(): Promise<
@@ -287,9 +333,35 @@ export async function getSupplierImportBatches(): Promise<
 
   await ensureOwnerSchema();
   const rows = await sql`
-    select *
-    from supplier_import_batches
-    order by created_at desc
+    select
+      b.*,
+      coalesce(r.pending_review_rows, 0)::integer as pending_review_rows,
+      coalesce(r.approved_review_rows, 0)::integer as approved_review_rows,
+      coalesce(r.rejected_review_rows, 0)::integer as rejected_review_rows,
+      coalesce(r.ignored_review_rows, 0)::integer as ignored_review_rows,
+      coalesce(r.reviewed_rows, 0)::integer as reviewed_rows,
+      coalesce(r.review_total_rows, 0)::integer as review_total_rows,
+      case
+        when coalesce(r.review_total_rows, 0) = 0 then 0
+        else round((coalesce(r.reviewed_rows, 0)::numeric / r.review_total_rows::numeric) * 100)::integer
+      end as review_progress_percent
+    from supplier_import_batches b
+    left join (
+      select
+        batch_id,
+        count(*)::integer as review_total_rows,
+        count(*) filter (
+          where review_status is null
+            or review_status not in ('approved', 'rejected', 'ignored')
+        )::integer as pending_review_rows,
+        count(*) filter (where review_status = 'approved')::integer as approved_review_rows,
+        count(*) filter (where review_status = 'rejected')::integer as rejected_review_rows,
+        count(*) filter (where review_status = 'ignored')::integer as ignored_review_rows,
+        count(*) filter (where review_status in ('approved', 'rejected', 'ignored'))::integer as reviewed_rows
+      from supplier_import_rows
+      group by batch_id
+    ) r on r.batch_id = b.id
+    order by b.created_at desc
   `;
 
   return rows.map((row) => normalizeBatchRow(row));
@@ -304,9 +376,36 @@ export async function getSupplierImportBatchById(
   await ensureOwnerSchema();
   const [batchRows, rowRows] = await Promise.all([
     sql`
-      select *
-      from supplier_import_batches
-      where id = ${id}
+      select
+        b.*,
+        coalesce(r.pending_review_rows, 0)::integer as pending_review_rows,
+        coalesce(r.approved_review_rows, 0)::integer as approved_review_rows,
+        coalesce(r.rejected_review_rows, 0)::integer as rejected_review_rows,
+        coalesce(r.ignored_review_rows, 0)::integer as ignored_review_rows,
+        coalesce(r.reviewed_rows, 0)::integer as reviewed_rows,
+        coalesce(r.review_total_rows, 0)::integer as review_total_rows,
+        case
+          when coalesce(r.review_total_rows, 0) = 0 then 0
+          else round((coalesce(r.reviewed_rows, 0)::numeric / r.review_total_rows::numeric) * 100)::integer
+        end as review_progress_percent
+      from supplier_import_batches b
+      left join (
+        select
+          batch_id,
+          count(*)::integer as review_total_rows,
+          count(*) filter (
+            where review_status is null
+              or review_status not in ('approved', 'rejected', 'ignored')
+          )::integer as pending_review_rows,
+          count(*) filter (where review_status = 'approved')::integer as approved_review_rows,
+          count(*) filter (where review_status = 'rejected')::integer as rejected_review_rows,
+          count(*) filter (where review_status = 'ignored')::integer as ignored_review_rows,
+          count(*) filter (where review_status in ('approved', 'rejected', 'ignored'))::integer as reviewed_rows
+        from supplier_import_rows
+        where batch_id = ${id}
+        group by batch_id
+      ) r on r.batch_id = b.id
+      where b.id = ${id}
       limit 1
     `,
     sql`
