@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
+import { parseSupplierCsvRows } from "@/lib/suppliers/csv";
 import type {
   SupplierImportPreviewResult,
   SupplierImportPreviewRow,
   SupplierImportPreviewSummary,
 } from "@/lib/suppliers/import-preview";
+
+type PreviewMode = "json" | "csv";
 
 type ApiSuccess = {
   ok: true;
@@ -31,6 +34,67 @@ const SUMMARY_ITEMS = [
   ["manualReviewRequired", "Manual"],
   ["newProductCandidates", "New"],
 ] as const satisfies readonly [keyof SupplierImportPreviewSummary, string][];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function formatCsvCell(value: unknown) {
+  const text = value === null || value === undefined ? "" : String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function getSamplePayload(sampleJson: string) {
+  try {
+    const payload = JSON.parse(sampleJson);
+    return isRecord(payload) ? payload : {};
+  } catch {
+    return {};
+  }
+}
+
+function getSampleTextValue(
+  payload: Record<string, unknown>,
+  key: "supplierName" | "sourceName",
+  fallback: string,
+) {
+  return typeof payload[key] === "string" && payload[key].trim()
+    ? payload[key].trim()
+    : fallback;
+}
+
+function getSampleColumnMappingJson(sampleJson: string) {
+  const payload = getSamplePayload(sampleJson);
+  return isRecord(payload.columnMapping)
+    ? JSON.stringify(payload.columnMapping, null, 2)
+    : "";
+}
+
+function getSampleCsv(sampleJson: string) {
+  const payload = getSamplePayload(sampleJson);
+  const rows = Array.isArray(payload.rows) ? payload.rows : [];
+  const firstRow = rows.find(isRecord);
+  if (!firstRow) return "";
+
+  const headers = Object.keys(firstRow);
+  const csvRows = rows
+    .filter(isRecord)
+    .map((row) => headers.map((header) => formatCsvCell(row[header])).join(","));
+
+  return [headers.map(formatCsvCell).join(","), ...csvRows].join("\n");
+}
+
+function parseColumnMappingInput(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+
+  const parsed = JSON.parse(trimmed);
+  if (!isRecord(parsed)) {
+    throw new Error("Column mapping mora biti JSON objekat.");
+  }
+
+  return parsed;
+}
 
 function getRowTitle(row: SupplierImportPreviewRow) {
   return (
@@ -75,12 +139,24 @@ export function SupplierImportPreviewClient({
 }: {
   sampleJson: string;
 }) {
+  const samplePayload = useMemo(() => getSamplePayload(sampleJson), [sampleJson]);
+  const [mode, setMode] = useState<PreviewMode>("json");
   const [jsonInput, setJsonInput] = useState(sampleJson);
+  const [csvInput, setCsvInput] = useState(() => getSampleCsv(sampleJson));
+  const [csvSupplierName, setCsvSupplierName] = useState(() =>
+    getSampleTextValue(samplePayload, "supplierName", "Developer Test Supplier"),
+  );
+  const [csvSourceName, setCsvSourceName] = useState(() =>
+    getSampleTextValue(samplePayload, "sourceName", "CSV Paste Preview"),
+  );
+  const [csvColumnMapping, setCsvColumnMapping] = useState(() =>
+    getSampleColumnMappingJson(sampleJson),
+  );
   const [result, setResult] = useState<ApiSuccess | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const parsedRowCount = useMemo(() => {
+  const parsedJsonRowCount = useMemo(() => {
     try {
       const payload = JSON.parse(jsonInput) as { rows?: unknown };
       return Array.isArray(payload.rows) ? payload.rows.length : null;
@@ -89,93 +165,236 @@ export function SupplierImportPreviewClient({
     }
   }, [jsonInput]);
 
-  function runPreview() {
+  const parsedCsvRowCount = useMemo(() => {
+    try {
+      return parseSupplierCsvRows(csvInput).rows.length;
+    } catch {
+      return null;
+    }
+  }, [csvInput]);
+
+  function resetSample() {
+    setJsonInput(sampleJson);
+    setCsvInput(getSampleCsv(sampleJson));
+    setCsvSupplierName(
+      getSampleTextValue(samplePayload, "supplierName", "Developer Test Supplier"),
+    );
+    setCsvSourceName(
+      getSampleTextValue(samplePayload, "sourceName", "CSV Paste Preview"),
+    );
+    setCsvColumnMapping(getSampleColumnMappingJson(sampleJson));
+    setError(null);
+    setResult(null);
+  }
+
+  function buildRequestPayload() {
+    if (mode === "json") {
+      try {
+        return JSON.parse(jsonInput);
+      } catch {
+        throw new Error("JSON nije validan.");
+      }
+    }
+
+    let columnMapping: Record<string, unknown> | undefined;
+    try {
+      columnMapping = parseColumnMappingInput(csvColumnMapping);
+    } catch (mappingError) {
+      throw new Error(
+        mappingError instanceof Error
+          ? mappingError.message
+          : "Column mapping nije validan JSON.",
+      );
+    }
+
+    try {
+      const parsedCsv = parseSupplierCsvRows(csvInput);
+
+      return {
+        supplierName: csvSupplierName.trim() || "CSV paste supplier",
+        sourceName: csvSourceName.trim() || "CSV paste preview",
+        rows: parsedCsv.rows,
+        ...(columnMapping ? { columnMapping } : {}),
+      };
+    } catch (csvError) {
+      throw new Error(
+        csvError instanceof Error ? csvError.message : "CSV nije validan.",
+      );
+    }
+  }
+
+  async function runPreview() {
     setError(null);
     setResult(null);
 
     let payload: unknown;
     try {
-      payload = JSON.parse(jsonInput);
-    } catch {
-      setError("JSON nije validan.");
+      payload = buildRequestPayload();
+    } catch (buildError) {
+      setError(
+        buildError instanceof Error
+          ? buildError.message
+          : "Preview payload nije validan.",
+      );
       return;
     }
 
-    startTransition(async () => {
-      try {
-        const response = await fetch("/api/owner/supplier-import-preview", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
-        const data = (await response.json()) as ApiResponse;
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/owner/supplier-import-preview", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = (await response.json()) as ApiResponse;
 
-        if (!response.ok || !data.ok) {
-          setError(data.ok ? "Preview nije uspeo." : data.error);
-          return;
-        }
-
-        setResult(data);
-      } catch (fetchError) {
-        setError(
-          fetchError instanceof Error
-            ? fetchError.message
-            : "Preview request nije uspeo.",
-        );
+      if (!response.ok || !data.ok) {
+        setError(data.ok ? "Preview nije uspeo." : data.error);
+        return;
       }
-    });
+
+      setResult(data);
+    } catch (fetchError) {
+      setError(
+        fetchError instanceof Error
+          ? fetchError.message
+          : "Preview request nije uspeo.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <div className="space-y-6">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,0.96fr)_minmax(360px,0.64fr)]">
         <section className="rounded-[3px] border border-ivory/10 bg-carbon p-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
-                JSON payload
+                Import input
               </p>
               <p className="mt-2 font-serif text-[15px] leading-[1.55] text-ivory/62">
-                {parsedRowCount === null
-                  ? "Rows nisu parsirani."
-                  : `${parsedRowCount} rows u editoru.`}
+                {mode === "json"
+                  ? parsedJsonRowCount === null
+                    ? "Rows nisu parsirani."
+                    : `${parsedJsonRowCount} rows u JSON editoru.`
+                  : parsedCsvRowCount === null
+                    ? "CSV rows nisu parsirani."
+                    : `${parsedCsvRowCount} rows u CSV editoru.`}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setJsonInput(sampleJson);
-                setError(null);
-                setResult(null);
-              }}
-              className="inline-flex min-h-10 items-center justify-center rounded-full border border-ivory/14 px-4 text-ivory transition-[transform,background-color,border-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:border-ivory/26 hover:bg-ivory/[0.04]"
-            >
-              <span className="caption text-[11px] tracking-[0.2em]">
-                Vrati sample
-              </span>
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <div className="flex rounded-full border border-ivory/14 p-1">
+                {[
+                  ["json", "JSON"],
+                  ["csv", "CSV"],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => {
+                      setMode(value as PreviewMode);
+                      setError(null);
+                      setResult(null);
+                    }}
+                    className={[
+                      "inline-flex min-h-8 items-center rounded-full px-3",
+                      "caption text-[11px] tracking-[0.18em]",
+                      mode === value
+                        ? "bg-ivory text-carbon"
+                        : "text-ivory/66 hover:text-ivory",
+                    ].join(" ")}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={resetSample}
+                className="inline-flex min-h-10 items-center justify-center rounded-full border border-ivory/14 px-4 text-ivory transition-[transform,background-color,border-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:border-ivory/26 hover:bg-ivory/[0.04]"
+              >
+                <span className="caption text-[11px] tracking-[0.2em]">
+                  Vrati sample
+                </span>
+              </button>
+            </div>
           </div>
 
-          <textarea
-            value={jsonInput}
-            onChange={(event) => setJsonInput(event.target.value)}
-            spellCheck={false}
-            className="mt-5 h-[520px] w-full resize-y rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-4 font-mono text-[13px] leading-[1.55] text-ivory/82 outline-none transition-colors duration-[120ms] focus:border-ivory/30"
-          />
+          {mode === "json" ? (
+            <textarea
+              value={jsonInput}
+              onChange={(event) => setJsonInput(event.target.value)}
+              spellCheck={false}
+              className="mt-5 h-[520px] w-full resize-y rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-4 font-mono text-[13px] leading-[1.55] text-ivory/82 outline-none transition-colors duration-[120ms] focus:border-ivory/30"
+            />
+          ) : (
+            <div className="mt-5 space-y-5">
+              <div className="grid gap-5 md:grid-cols-2">
+                <label>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
+                    Supplier name
+                  </span>
+                  <input
+                    value={csvSupplierName}
+                    onChange={(event) => setCsvSupplierName(event.target.value)}
+                    className="mt-3 w-full rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-3 font-serif text-[15px] text-ivory outline-none transition-colors duration-[120ms] focus:border-ivory/30"
+                  />
+                </label>
+
+                <label>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
+                    Source name
+                  </span>
+                  <input
+                    value={csvSourceName}
+                    onChange={(event) => setCsvSourceName(event.target.value)}
+                    className="mt-3 w-full rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-3 font-serif text-[15px] text-ivory outline-none transition-colors duration-[120ms] focus:border-ivory/30"
+                  />
+                </label>
+              </div>
+
+              <label>
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
+                  Column mapping JSON optional
+                </span>
+                <textarea
+                  value={csvColumnMapping}
+                  onChange={(event) => setCsvColumnMapping(event.target.value)}
+                  spellCheck={false}
+                  className="mt-3 h-40 w-full resize-y rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-4 font-mono text-[13px] leading-[1.55] text-ivory/82 outline-none transition-colors duration-[120ms] focus:border-ivory/30"
+                />
+              </label>
+
+              <label>
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
+                  CSV rows
+                </span>
+                <textarea
+                  value={csvInput}
+                  onChange={(event) => setCsvInput(event.target.value)}
+                  spellCheck={false}
+                  className="mt-3 h-[360px] w-full resize-y rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-4 font-mono text-[13px] leading-[1.55] text-ivory/82 outline-none transition-colors duration-[120ms] focus:border-ivory/30"
+                />
+              </label>
+            </div>
+          )}
 
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={runPreview}
-              disabled={isPending}
+              disabled={isSubmitting}
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-ivory px-5 text-carbon transition-[transform,background-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-[#e7dcc0] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span className="caption text-[12px] tracking-[0.22em]">
-                {isPending ? "Preview..." : "Run preview"}
+                {isSubmitting ? "Preview..." : "Run preview"}
               </span>
             </button>
 
