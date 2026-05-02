@@ -93,6 +93,44 @@ export async function ensureOwnerSchema() {
       `;
 
       await sql`
+        create table if not exists supplier_import_batches (
+          id text primary key,
+          supplier_name text not null,
+          source_name text not null,
+          import_batch_id text,
+          total_rows integer not null,
+          normalized_rows integer not null,
+          invalid_rows integer not null,
+          high_confidence_matches integer not null,
+          medium_confidence_matches integer not null,
+          low_confidence_matches integer not null,
+          manual_review_required integer not null,
+          new_product_candidates integer not null,
+          preview_summary jsonb not null,
+          raw_preview jsonb not null,
+          created_by text,
+          created_at timestamptz not null default now()
+        )
+      `;
+
+      await sql`
+        create table if not exists supplier_import_rows (
+          id text primary key,
+          batch_id text not null references supplier_import_batches(id) on delete cascade,
+          row_index integer not null,
+          status text not null,
+          raw_row jsonb not null,
+          imported_product jsonb,
+          normalized_product jsonb,
+          match jsonb,
+          changes jsonb not null,
+          issues jsonb not null,
+          created_at timestamptz not null default now(),
+          unique (batch_id, row_index)
+        )
+      `;
+
+      await sql`
         alter table owner_events
         add column if not exists country_code text
       `;
@@ -161,6 +199,14 @@ export async function ensureOwnerSchema() {
       await sql`
         create index if not exists owner_events_route_idx
         on owner_events (route)
+      `;
+      await sql`
+        create index if not exists supplier_import_batches_created_at_idx
+        on supplier_import_batches (created_at desc)
+      `;
+      await sql`
+        create index if not exists supplier_import_rows_batch_row_idx
+        on supplier_import_rows (batch_id, row_index)
       `;
     })().catch((error) => {
       schemaPromise = null;

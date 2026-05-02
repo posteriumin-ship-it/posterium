@@ -28,6 +28,13 @@ type ApiFailure = {
 
 type ApiResponse = ApiSuccess | ApiFailure;
 
+type SaveApiSuccess = {
+  ok: true;
+  batchId: string;
+};
+
+type SaveApiResponse = SaveApiSuccess | ApiFailure;
+
 const SUMMARY_ITEMS = [
   ["totalRows", "Rows"],
   ["normalizedRows", "Normalized"],
@@ -168,6 +175,9 @@ export function SupplierImportPreviewClient({
   const [result, setResult] = useState<ApiSuccess | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedBatchId, setSavedBatchId] = useState<string | null>(null);
 
   const parsedJsonRowCount = useMemo(() => {
     try {
@@ -206,6 +216,8 @@ export function SupplierImportPreviewClient({
     setCsvDelimiter("auto");
     setError(null);
     setResult(null);
+    setSaveError(null);
+    setSavedBatchId(null);
   }
 
   function buildRequestPayload() {
@@ -249,6 +261,8 @@ export function SupplierImportPreviewClient({
   async function runPreview() {
     setError(null);
     setResult(null);
+    setSaveError(null);
+    setSavedBatchId(null);
 
     let payload: unknown;
     try {
@@ -288,6 +302,45 @@ export function SupplierImportPreviewClient({
       );
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function saveReviewBatch() {
+    if (!result) return;
+
+    setSaveError(null);
+    setSavedBatchId(null);
+    setIsSaving(true);
+
+    try {
+      const response = await fetch("/api/owner/supplier-import-batches", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          supplierName: result.supplierName,
+          sourceName: result.sourceName,
+          preview: result.preview,
+        }),
+      });
+      const data = (await response.json()) as SaveApiResponse;
+
+      if (!response.ok || !data.ok) {
+        setSaveError(data.ok ? "Batch nije sačuvan." : data.error);
+        return;
+      }
+
+      setSavedBatchId(data.batchId);
+    } catch (saveRequestError) {
+      setSaveError(
+        saveRequestError instanceof Error
+          ? saveRequestError.message
+          : "Save request nije uspeo.",
+      );
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -483,6 +536,42 @@ export function SupplierImportPreviewClient({
                   </div>
                 ))}
               </dl>
+
+              <div className="mt-5 rounded-[3px] border border-ivory/10 bg-carbon-soft/68 p-4">
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
+                  Review batch
+                </p>
+                <p className="mt-3 font-serif text-[14px] leading-[1.55] text-ivory/64">
+                  Save stores this preview snapshot for later review. It does
+                  not update catalog products.
+                </p>
+                <button
+                  type="button"
+                  onClick={saveReviewBatch}
+                  disabled={isSaving || Boolean(savedBatchId)}
+                  className="mt-4 inline-flex min-h-10 items-center justify-center rounded-full bg-ivory px-4 text-carbon transition-[transform,background-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-[#e7dcc0] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <span className="caption text-[11px] tracking-[0.2em]">
+                    {isSaving
+                      ? "Saving..."
+                      : savedBatchId
+                        ? "Saved"
+                        : "Save review batch"}
+                  </span>
+                </button>
+
+                {savedBatchId ? (
+                  <p className="mt-3 font-mono text-[12px] leading-[1.5] text-emerald-100/82">
+                    Saved batch: {savedBatchId}
+                  </p>
+                ) : null}
+
+                {saveError ? (
+                  <p className="mt-3 font-serif text-[14px] leading-[1.5] text-amber-100">
+                    {saveError}
+                  </p>
+                ) : null}
+              </div>
             </>
           ) : (
             <p className="mt-4 font-serif text-[16px] leading-[1.58] text-ivory/64">
