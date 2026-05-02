@@ -2,7 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { SupplierImportRowReviewStatus } from "@/lib/owner/supplier-imports";
+
+type SupplierImportRowReviewStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "ignored";
 
 type ReviewApiSuccess = {
   ok: true;

@@ -76,6 +76,13 @@ export interface UpdateSupplierImportRowReviewStatusInput {
   reviewedBy?: string | null;
 }
 
+export interface UpdateSupplierImportRowsReviewStatusInput {
+  rowIds: readonly string[];
+  status: SupplierImportRowReviewStatus;
+  note?: string | null;
+  reviewedBy?: string | null;
+}
+
 export interface OwnerSupplierImportRowReviewRecord {
   id: string;
   batchId: string;
@@ -464,4 +471,53 @@ export async function updateSupplierImportRowReviewStatus(
   if (!rows[0]) return null;
 
   return normalizeRowReview(rows[0]);
+}
+
+export async function updateSupplierImportRowsReviewStatus(
+  input: UpdateSupplierImportRowsReviewStatusInput,
+): Promise<OwnerSupplierImportRowReviewRecord[]> {
+  const sql = getOwnerSql();
+  if (!sql) {
+    throw new Error("Owner database is not configured.");
+  }
+
+  await ensureOwnerSchema();
+
+  const rowIds = Array.from(
+    new Set(
+      input.rowIds
+        .map((rowId) => rowId.trim())
+        .filter((rowId) => rowId.length > 0),
+    ),
+  );
+
+  if (rowIds.length === 0) return [];
+
+  const reviewNote = input.note?.trim() || null;
+  const reviewedBy = input.reviewedBy?.trim() || null;
+
+  const rows = await sql`
+    update supplier_import_rows
+    set
+      review_status = ${input.status},
+      reviewed_at = case
+        when ${input.status} = 'pending' then null
+        else now()
+      end,
+      reviewed_by = case
+        when ${input.status} = 'pending' then null
+        else ${reviewedBy}
+      end,
+      review_note = ${reviewNote}
+    where id = any(${rowIds}::text[])
+    returning
+      id,
+      batch_id,
+      review_status,
+      reviewed_at,
+      reviewed_by,
+      review_note
+  `;
+
+  return rows.map((row) => normalizeRowReview(row));
 }

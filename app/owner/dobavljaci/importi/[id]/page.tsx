@@ -13,6 +13,7 @@ import {
   OwnerShell,
   formatOwnerDate,
 } from "@/components/owner/OwnerShell";
+import { SupplierImportBulkReviewActions } from "@/components/owner/SupplierImportBulkReviewActions";
 import { SupplierImportRowReviewActions } from "@/components/owner/SupplierImportRowReviewActions";
 
 const REVIEW_STATUS_FILTERS = [
@@ -135,6 +136,16 @@ function getFilters(params: BatchDetailSearchParams): BatchDetailFilters {
     issue: getOptionValue(params, "issue", ISSUE_FILTERS),
     search: getSearchParam(params, "search").trim(),
   };
+}
+
+function hasActiveFilters(filters: BatchDetailFilters) {
+  return (
+    filters.reviewStatus !== "all" ||
+    filters.rowStatus !== "all" ||
+    filters.confidence !== "all" ||
+    filters.issue !== "all" ||
+    filters.search.length > 0
+  );
 }
 
 function getText(record: unknown, key: string) {
@@ -721,6 +732,10 @@ export default async function OwnerSupplierImportBatchDetailPage({
               filters={filters}
               visibleRows={filteredRows.length}
               totalRows={detail.rows.length}
+            />
+            <SupplierImportBulkReviewActions
+              hasActiveFilters={hasActiveFilters(filters)}
+              rowIds={filteredRows.map((row) => row.id)}
             />
             <ImportRowsTable rows={filteredRows} totalRows={detail.rows.length} />
           </div>
