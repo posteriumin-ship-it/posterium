@@ -5,9 +5,22 @@ const OWNER_NAV = [
   { href: "/owner", label: "Overview" },
   { href: "/owner/upiti", label: "Upiti" },
   { href: "/owner/proizvodi", label: "Proizvodi" },
-  { href: "/owner/dobavljaci/import-preview", label: "Dobavljači" },
+  { href: "/owner/dobavljaci/importi", label: "Importi" },
   { href: "/owner/analytics", label: "Analytics" },
 ] as const;
+
+function isOwnerNavActive(href: string, pathname: string) {
+  if (href === pathname) return true;
+
+  if (
+    href === "/owner/dobavljaci/importi" &&
+    pathname.startsWith("/owner/dobavljaci")
+  ) {
+    return true;
+  }
+
+  return false;
+}
 
 export function OwnerShell({
   title,
@@ -37,7 +50,7 @@ export function OwnerShell({
 
             <nav className="flex flex-wrap gap-3" aria-label="Owner navigacija">
               {OWNER_NAV.map((item) => {
-                const active = item.href === pathname;
+                const active = isOwnerNavActive(item.href, pathname);
                 return (
                   <Link
                     key={item.href}
