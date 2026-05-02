@@ -141,9 +141,12 @@ export default async function OwnerProductCandidatesPage() {
                         </span>
                       </td>
                       <td className="border-b border-ivory/10 px-4 py-4 text-right">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/42">
-                          Detalj u Phase 16
-                        </span>
+                        <Link
+                          href={`/owner/dobavljaci/kandidati/${candidate.id}`}
+                          className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/62 transition-colors duration-[120ms] hover:text-ivory"
+                        >
+                          Detalj
+                        </Link>
                       </td>
                     </tr>
                   ))}

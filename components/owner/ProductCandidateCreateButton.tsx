@@ -82,10 +82,10 @@ export function ProductCandidateCreateButton({
           </p>
         ) : null}
         <Link
-          href="/owner/dobavljaci/kandidati"
+          href={`/owner/dobavljaci/kandidati/${activeCandidateId}`}
           className="mt-3 inline-flex font-mono text-[10px] uppercase tracking-[0.14em] text-ivory/62 transition-colors duration-[120ms] hover:text-ivory"
         >
-          Otvori listu kandidata
+          Otvori candidate detail
         </Link>
       </div>
     );
