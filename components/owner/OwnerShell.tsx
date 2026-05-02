@@ -5,6 +5,7 @@ const OWNER_NAV = [
   { href: "/owner", label: "Overview" },
   { href: "/owner/upiti", label: "Upiti" },
   { href: "/owner/proizvodi", label: "Proizvodi" },
+  { href: "/owner/dobavljaci/import-preview", label: "Dobavljači" },
   { href: "/owner/analytics", label: "Analytics" },
 ] as const;
 
