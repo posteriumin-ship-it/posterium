@@ -51,6 +51,8 @@ export interface OwnerSupplierImportRowRecord {
   batchId: string;
   rowIndex: number;
   status: string;
+  productCandidateId: string | null;
+  productCandidateStatus: string | null;
   reviewStatus: SupplierImportRowReviewStatus;
   reviewedAt: string | null;
   reviewedBy: string | null;
@@ -185,6 +187,14 @@ function normalizeImportRow(
     batchId: String(row.batch_id),
     rowIndex: Number(row.row_index),
     status: String(row.status),
+    productCandidateId:
+      typeof row.product_candidate_id === "string"
+        ? row.product_candidate_id
+        : null,
+    productCandidateStatus:
+      typeof row.product_candidate_status === "string"
+        ? row.product_candidate_status
+        : null,
     reviewStatus: normalizeReviewStatus(row.review_status),
     reviewedAt: toNullableIsoString(row.reviewed_at),
     reviewedBy: typeof row.reviewed_by === "string" ? row.reviewed_by : null,
@@ -416,10 +426,14 @@ export async function getSupplierImportBatchById(
       limit 1
     `,
     sql`
-      select *
-      from supplier_import_rows
-      where batch_id = ${id}
-      order by row_index asc
+      select
+        r.*,
+        c.id as product_candidate_id,
+        c.candidate_status as product_candidate_status
+      from supplier_import_rows r
+      left join supplier_product_candidates c on c.source_row_id = r.id
+      where r.batch_id = ${id}
+      order by r.row_index asc
     `,
   ]);
 

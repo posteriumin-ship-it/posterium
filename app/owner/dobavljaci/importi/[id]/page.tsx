@@ -13,6 +13,7 @@ import {
   OwnerShell,
   formatOwnerDate,
 } from "@/components/owner/OwnerShell";
+import { ProductCandidateCreateButton } from "@/components/owner/ProductCandidateCreateButton";
 import { SupplierImportBulkReviewActions } from "@/components/owner/SupplierImportBulkReviewActions";
 import { SupplierImportRowReviewActions } from "@/components/owner/SupplierImportRowReviewActions";
 
@@ -456,6 +457,14 @@ function RowReview({ row }: { row: OwnerSupplierImportRowRecord }) {
         currentStatus={row.reviewStatus}
         reviewNote={row.reviewNote}
       />
+
+      {row.reviewStatus === "approved" ? (
+        <ProductCandidateCreateButton
+          rowId={row.id}
+          candidateId={row.productCandidateId}
+          candidateStatus={row.productCandidateStatus}
+        />
+      ) : null}
     </div>
   );
 }

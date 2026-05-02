@@ -135,6 +135,35 @@ export async function ensureOwnerSchema() {
       `;
 
       await sql`
+        create table if not exists supplier_product_candidates (
+          id text primary key,
+          source_row_id text not null references supplier_import_rows(id) on delete restrict,
+          source_batch_id text not null references supplier_import_batches(id) on delete restrict,
+          candidate_status text not null default 'draft',
+          product_family text,
+          product_type text,
+          title text,
+          sku text,
+          original_supplier_sku text,
+          model_manufacturer text,
+          vehicle_brand text,
+          vehicle_model text,
+          vehicle_type text,
+          scale text,
+          year integer,
+          color text,
+          price numeric(12, 2),
+          currency text,
+          raw_candidate jsonb not null,
+          source_snapshot jsonb not null,
+          created_at timestamptz not null default now(),
+          updated_at timestamptz not null default now(),
+          created_by text,
+          unique (source_row_id)
+        )
+      `;
+
+      await sql`
         alter table owner_events
         add column if not exists country_code text
       `;
@@ -231,6 +260,18 @@ export async function ensureOwnerSchema() {
       await sql`
         create index if not exists supplier_import_rows_review_status_idx
         on supplier_import_rows (review_status)
+      `;
+      await sql`
+        create index if not exists supplier_product_candidates_created_at_idx
+        on supplier_product_candidates (created_at desc)
+      `;
+      await sql`
+        create index if not exists supplier_product_candidates_status_idx
+        on supplier_product_candidates (candidate_status)
+      `;
+      await sql`
+        create index if not exists supplier_product_candidates_source_batch_idx
+        on supplier_product_candidates (source_batch_id)
       `;
     })().catch((error) => {
       schemaPromise = null;
