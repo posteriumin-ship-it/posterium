@@ -1,20 +1,54 @@
 import type { SupplierImportRawRow } from "./column-mapping";
 
+export const SUPPLIER_CSV_DELIMITERS = {
+  comma: ",",
+  semicolon: ";",
+  tab: "\t",
+} as const;
+
+export type SupplierCsvDelimiter = keyof typeof SUPPLIER_CSV_DELIMITERS;
+
+export type SupplierCsvDelimiterOption = SupplierCsvDelimiter | "auto";
+
+export interface SupplierCsvParseOptions {
+  delimiter?: SupplierCsvDelimiterOption;
+}
+
 export interface SupplierCsvParseResult {
   headers: readonly string[];
   rows: readonly SupplierImportRawRow[];
+  delimiter: SupplierCsvDelimiter;
 }
 
 function isEmptyRow(row: readonly string[]) {
   return row.every((cell) => cell.trim() === "");
 }
 
-function parseCsvCells(csvText: string): string[][] {
+function getDelimiterChar(delimiter: SupplierCsvDelimiter) {
+  return SUPPLIER_CSV_DELIMITERS[delimiter];
+}
+
+export function getSupplierCsvDelimiterLabel(delimiter: SupplierCsvDelimiter) {
+  switch (delimiter) {
+    case "comma":
+      return "comma";
+    case "semicolon":
+      return "semicolon";
+    case "tab":
+      return "tab";
+  }
+}
+
+function parseCsvCells(
+  csvText: string,
+  delimiter: SupplierCsvDelimiter,
+): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
   let inQuotes = false;
   let afterQuote = false;
+  const delimiterChar = getDelimiterChar(delimiter);
 
   for (let index = 0; index < csvText.length; index += 1) {
     const char = csvText[index];
@@ -37,7 +71,7 @@ function parseCsvCells(csvText: string): string[][] {
     }
 
     if (afterQuote) {
-      if (char === ",") {
+      if (char === delimiterChar) {
         row.push(cell);
         cell = "";
         afterQuote = false;
@@ -74,7 +108,7 @@ function parseCsvCells(csvText: string): string[][] {
       continue;
     }
 
-    if (char === ",") {
+    if (char === delimiterChar) {
       row.push(cell);
       cell = "";
       continue;
@@ -107,8 +141,90 @@ function parseCsvCells(csvText: string): string[][] {
   return rows;
 }
 
-export function parseSupplierCsvRows(csvText: string): SupplierCsvParseResult {
-  const parsedRows = parseCsvCells(csvText).filter((row) => !isEmptyRow(row));
+function getDelimiterPriority(delimiter: SupplierCsvDelimiter) {
+  switch (delimiter) {
+    case "semicolon":
+      return 3;
+    case "comma":
+      return 2;
+    case "tab":
+      return 1;
+  }
+}
+
+function scoreDelimiterCandidate(input: {
+  delimiter: SupplierCsvDelimiter;
+  parsedRows: readonly string[][];
+}) {
+  const sampleRows = input.parsedRows.filter((row) => !isEmptyRow(row)).slice(0, 6);
+  const headers = sampleRows[0] ?? [];
+  const columnCount = headers.length;
+  const consistentRows = sampleRows.filter(
+    (row) => row.length === columnCount,
+  ).length;
+  const inconsistentRows = sampleRows.length - consistentRows;
+
+  return {
+    delimiter: input.delimiter,
+    columnCount,
+    score:
+      columnCount * 12 +
+      consistentRows * 8 -
+      inconsistentRows * 10 +
+      (columnCount > 1 ? 10 : -40),
+  };
+}
+
+function detectCsvDelimiter(csvText: string): SupplierCsvDelimiter {
+  const candidates = (
+    Object.keys(SUPPLIER_CSV_DELIMITERS) as SupplierCsvDelimiter[]
+  )
+    .map((delimiter) => {
+      try {
+        return scoreDelimiterCandidate({
+          delimiter,
+          parsedRows: parseCsvCells(csvText, delimiter),
+        });
+      } catch {
+        return {
+          delimiter,
+          columnCount: 0,
+          score: Number.NEGATIVE_INFINITY,
+        };
+      }
+    })
+    .sort((left, right) => {
+      const scoreDelta = right.score - left.score;
+      if (Math.abs(scoreDelta) > 4) return scoreDelta;
+
+      if (left.columnCount > 1 && right.columnCount > 1) {
+        return (
+          getDelimiterPriority(right.delimiter) -
+          getDelimiterPriority(left.delimiter)
+        );
+      }
+
+      if (left.columnCount !== right.columnCount) {
+        return right.columnCount - left.columnCount;
+      }
+
+      return left.delimiter === "comma" ? -1 : right.delimiter === "comma" ? 1 : 0;
+    });
+
+  return candidates[0]?.delimiter ?? "comma";
+}
+
+export function parseSupplierCsvRows(
+  csvText: string,
+  options: SupplierCsvParseOptions = {},
+): SupplierCsvParseResult {
+  const delimiter =
+    options.delimiter && options.delimiter !== "auto"
+      ? options.delimiter
+      : detectCsvDelimiter(csvText);
+  const parsedRows = parseCsvCells(csvText, delimiter).filter(
+    (row) => !isEmptyRow(row),
+  );
   if (parsedRows.length === 0) {
     throw new Error("CSV must include a header row.");
   }
@@ -116,6 +232,9 @@ export function parseSupplierCsvRows(csvText: string): SupplierCsvParseResult {
   const headers = parsedRows[0].map((header) => header.trim());
   if (headers.length === 0 || headers.every((header) => header === "")) {
     throw new Error("CSV header row is empty.");
+  }
+  if (headers.some((header) => header === "")) {
+    throw new Error("CSV header row has an empty header.");
   }
 
   const duplicateHeaders = headers.filter(
@@ -140,5 +259,5 @@ export function parseSupplierCsvRows(csvText: string): SupplierCsvParseResult {
     }, {});
   });
 
-  return { headers, rows };
+  return { headers, rows, delimiter };
 }

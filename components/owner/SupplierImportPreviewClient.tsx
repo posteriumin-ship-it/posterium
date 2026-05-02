@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { parseSupplierCsvRows } from "@/lib/suppliers/csv";
+import {
+  getSupplierCsvDelimiterLabel,
+  parseSupplierCsvRows,
+  type SupplierCsvDelimiterOption,
+} from "@/lib/suppliers/csv";
 import type {
   SupplierImportPreviewResult,
   SupplierImportPreviewRow,
@@ -34,6 +38,13 @@ const SUMMARY_ITEMS = [
   ["manualReviewRequired", "Manual"],
   ["newProductCandidates", "New"],
 ] as const satisfies readonly [keyof SupplierImportPreviewSummary, string][];
+
+const CSV_DELIMITER_OPTIONS = [
+  ["auto", "Auto"],
+  ["comma", "Comma"],
+  ["semicolon", "Semicolon"],
+  ["tab", "Tab"],
+] as const satisfies readonly [SupplierCsvDelimiterOption, string][];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -152,6 +163,8 @@ export function SupplierImportPreviewClient({
   const [csvColumnMapping, setCsvColumnMapping] = useState(() =>
     getSampleColumnMappingJson(sampleJson),
   );
+  const [csvDelimiter, setCsvDelimiter] =
+    useState<SupplierCsvDelimiterOption>("auto");
   const [result, setResult] = useState<ApiSuccess | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -165,13 +178,20 @@ export function SupplierImportPreviewClient({
     }
   }, [jsonInput]);
 
-  const parsedCsvRowCount = useMemo(() => {
+  const parsedCsvInfo = useMemo(() => {
     try {
-      return parseSupplierCsvRows(csvInput).rows.length;
+      const parsedCsv = parseSupplierCsvRows(csvInput, {
+        delimiter: csvDelimiter,
+      });
+
+      return {
+        rowCount: parsedCsv.rows.length,
+        delimiter: parsedCsv.delimiter,
+      };
     } catch {
       return null;
     }
-  }, [csvInput]);
+  }, [csvDelimiter, csvInput]);
 
   function resetSample() {
     setJsonInput(sampleJson);
@@ -183,6 +203,7 @@ export function SupplierImportPreviewClient({
       getSampleTextValue(samplePayload, "sourceName", "CSV Paste Preview"),
     );
     setCsvColumnMapping(getSampleColumnMappingJson(sampleJson));
+    setCsvDelimiter("auto");
     setError(null);
     setResult(null);
   }
@@ -208,7 +229,9 @@ export function SupplierImportPreviewClient({
     }
 
     try {
-      const parsedCsv = parseSupplierCsvRows(csvInput);
+      const parsedCsv = parseSupplierCsvRows(csvInput, {
+        delimiter: csvDelimiter,
+      });
 
       return {
         supplierName: csvSupplierName.trim() || "CSV paste supplier",
@@ -282,9 +305,9 @@ export function SupplierImportPreviewClient({
                   ? parsedJsonRowCount === null
                     ? "Rows nisu parsirani."
                     : `${parsedJsonRowCount} rows u JSON editoru.`
-                  : parsedCsvRowCount === null
+                  : parsedCsvInfo === null
                     ? "CSV rows nisu parsirani."
-                    : `${parsedCsvRowCount} rows u CSV editoru.`}
+                    : `${parsedCsvInfo.rowCount} rows u CSV editoru.`}
               </p>
             </div>
 
@@ -336,7 +359,7 @@ export function SupplierImportPreviewClient({
             />
           ) : (
             <div className="mt-5 space-y-5">
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <label>
                   <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
                     Supplier name
@@ -358,6 +381,27 @@ export function SupplierImportPreviewClient({
                     className="mt-3 w-full rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-3 font-serif text-[15px] text-ivory outline-none transition-colors duration-[120ms] focus:border-ivory/30"
                   />
                 </label>
+
+                <label>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
+                    Delimiter
+                  </span>
+                  <select
+                    value={csvDelimiter}
+                    onChange={(event) =>
+                      setCsvDelimiter(
+                        event.target.value as SupplierCsvDelimiterOption,
+                      )
+                    }
+                    className="mt-3 w-full rounded-[3px] border border-ivory/12 bg-carbon-soft px-4 py-3 font-serif text-[15px] text-ivory outline-none transition-colors duration-[120ms] focus:border-ivory/30"
+                  >
+                    {CSV_DELIMITER_OPTIONS.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
 
               <label>
@@ -375,6 +419,11 @@ export function SupplierImportPreviewClient({
               <label>
                 <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/42">
                   CSV rows
+                </span>
+                <span className="mt-2 block font-serif text-[14px] leading-[1.5] text-ivory/56">
+                  {parsedCsvInfo
+                    ? `Detected delimiter: ${getSupplierCsvDelimiterLabel(parsedCsvInfo.delimiter)}`
+                    : "Detected delimiter: —"}
                 </span>
                 <textarea
                   value={csvInput}
