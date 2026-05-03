@@ -36,6 +36,24 @@
   --color-cyan-soft:      #37d6f2;
   --color-header-light:   #1a3a42;
 
+  /* ---- Cars/Models collector palette ---- */
+  --color-graphite:        #0b0e12;
+  --color-graphite-soft:   #111419;
+  --color-graphite-mid:    #181c22;
+  --color-graphite-hi:     #1f2430;
+  --color-chalk:           #ede8de;
+  --color-chalk-mid:       rgba(237, 232, 222, 0.6);
+  --color-chalk-dim:       rgba(237, 232, 222, 0.36);
+  --color-chalk-ghost:     rgba(237, 232, 222, 0.2);
+  --color-line:            rgba(255, 255, 255, 0.07);
+  --color-line-mid:        rgba(255, 255, 255, 0.11);
+  --color-line-hi:         rgba(255, 255, 255, 0.2);
+  --color-steel:           oklch(72% 0.05 240);
+  --color-steel-dim:       oklch(72% 0.05 240 / 0.14);
+  --color-steel-glow:      oklch(72% 0.05 240 / 0.07);
+  --color-avail:           oklch(67% 0.13 148);
+  --color-inquiry-amber:   oklch(72% 0.11 62);
+
   /* ---- Fonts ----
      next/font assigns the real family to --font-fraunces / --font-inter /
      --font-jetbrains / --font-oswald on the <html> element at runtime.
