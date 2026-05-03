@@ -1,14 +1,21 @@
-import { SectionHeader } from "@/components/shared/SectionHeader";
-
 export function BuyingSteps() {
   return (
-    <section className="relative border-y border-border/50 bg-carbon-soft">
-      <div className="mx-auto max-w-[var(--container-page)] px-6 py-16 md:px-10 md:py-20">
-        <SectionHeader
-          title="Kako funkcioniše kupovina"
-          subtitle="Tri brza koraka do modela u kolekciji."
-        />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+    <section className="relative border-y border-line bg-graphite-soft">
+      <div className="mx-auto max-w-[1360px] px-4 py-14 min-[901px]:px-8 min-[901px]:py-16">
+        <div className="max-w-[620px]">
+          <p className="mb-3 font-mono text-[9px] uppercase tracking-[0.18em] text-steel">
+            Kako funkcioniše
+          </p>
+          <h2 className="font-serif text-[28px] leading-[1.08] text-chalk md:text-[36px] lg:text-[40px]">
+            Bez lažnog checkout ritma.
+          </h2>
+          <p className="mt-4 font-serif text-[15px] leading-[1.65] text-chalk-mid">
+            Modeli imaju ručno praćenu dostupnost. Zato je tok kratak, jasan i
+            pošten prema stvarnom stanju komada.
+          </p>
+        </div>
+
+        <div className="mt-9 grid gap-3.5 md:grid-cols-3">
           <StepCard
             number="01"
             icon={<GridIcon />}
@@ -45,19 +52,19 @@ function StepCard({
   description: string;
 }) {
   return (
-    <div className="relative flex flex-col rounded-[20px] border border-border/70 bg-surface p-7 shadow-[0_16px_40px_-20px_rgb(0_0_0_/_0.6)]">
+    <div className="relative flex flex-col rounded-[3px] border border-line bg-graphite p-6 shadow-[0_4px_20px_-8px_rgb(0_0_0_/_0.35)]">
       <div className="mb-6 flex items-center gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-carbon text-ivory/70">
+        <div className="flex h-9 w-9 items-center justify-center rounded-[2px] border border-line-mid bg-graphite-soft text-chalk-mid">
           {icon}
         </div>
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-chalk-dim">
           {number}
         </span>
       </div>
-      <h3 className="font-serif text-[20px] leading-tight text-ivory">
+      <h3 className="font-serif text-[20px] leading-tight text-chalk">
         {title}
       </h3>
-      <p className="mt-3 font-serif text-[14px] leading-[1.65] text-muted">
+      <p className="mt-3 font-serif text-[14px] leading-[1.65] text-chalk-mid">
         {description}
       </p>
     </div>

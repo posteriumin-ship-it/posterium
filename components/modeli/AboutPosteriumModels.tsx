@@ -1,32 +1,29 @@
 import { cn } from "@/lib/utils/cn";
-import { AccentButton } from "@/components/shared/CtaButton";
 import { SURFACE_TONES } from "@/data/modelsLandingData";
 
 export function AboutPosteriumModels() {
   return (
-    <section className="relative bg-carbon">
-      <div className="mx-auto max-w-[var(--container-page)] px-6 py-16 md:px-10 md:py-20">
-        <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
+    <section className="relative bg-graphite">
+      <div className="mx-auto max-w-[1360px] px-4 py-14 min-[901px]:px-8 min-[901px]:py-16">
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] md:gap-14">
           <div>
-            <p className="caption text-[11px] tracking-[0.24em] text-muted">
-              O nama
+            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-steel">
+              Posterium standard
             </p>
-            <h2 className="mt-5 font-serif text-[clamp(28px,4vw,48px)] leading-tight text-ivory">
-              Ko je Posterium?
+            <h2 className="mt-4 font-serif text-[30px] leading-[1.08] text-chalk md:text-[40px] lg:text-[48px]">
+              Mirniji način da biraš komad za kolekciju.
             </h2>
-            <p className="mt-6 font-serif text-[16px] leading-[1.72] text-ivory-dim">
+            <p className="mt-5 font-serif text-[16px] leading-[1.72] text-chalk-mid">
               Posterium je mesto gde spajamo kolekcionarske modele i setove na
               sklapanje — biramo modele koje bismo i sami držali u vitrini.
-              Fokus je na kvalitetu, sigurnom pakovanju i brzoj komunikaciji.
+              Fokus je na skali, stanju, jasnoj dostupnosti i sigurnom
+              pakovanju.
             </p>
-            <div className="mt-8">
-              <AccentButton href="/kontakt">O nama</AccentButton>
-            </div>
           </div>
 
           <div
             className={cn(
-              "relative aspect-[4/3] overflow-hidden rounded-[20px] border border-border/70",
+              "relative aspect-[4/3] overflow-hidden rounded-[3px] border border-line",
               "bg-[linear-gradient(160deg,#111a1f_0%,#0c1318_52%,#090e12_100%)]",
             )}
             aria-hidden="true"
@@ -55,7 +52,7 @@ function AboutMosaic() {
         <div
           key={i}
           className={cn(
-            "absolute rounded-[10px] border border-white/8",
+            "absolute rounded-[3px] border border-white/8",
             SURFACE_TONES[box.tone],
           )}
           style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
