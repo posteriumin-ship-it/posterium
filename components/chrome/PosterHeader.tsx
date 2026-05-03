@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Wordmark } from "@/components/chrome/Wordmark";
 import { POSTER_START_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 
@@ -163,10 +162,10 @@ export function PosterHeader() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-50 h-16 w-full",
+          "sticky top-0 z-50 h-[60px] w-full",
           "transition-[height,transform,opacity] duration-[420ms]",
           "[transition-timing-function:var(--ease-expo)]",
-          headerCompressed ? "md:h-16" : "md:h-[72px]",
+          headerCompressed ? "md:h-[56px]" : "md:h-[60px]",
           headerVisible
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-[110%] opacity-0",
@@ -179,19 +178,16 @@ export function PosterHeader() {
             "[transition-timing-function:var(--ease-expo)]",
             heroTone
               ? "border-transparent bg-transparent shadow-none backdrop-blur-0"
-              : "border-accent/12 bg-paper-warm/96 shadow-[0_16px_32px_-30px_rgb(0_0_0_/_0.18)] backdrop-blur-md",
+              : "border-ink-soft/10 bg-paper-warm/92 shadow-[0_16px_34px_-30px_rgb(19_27_31_/_0.22)] backdrop-blur-md",
           )}
         >
-          <div className="mx-auto flex h-full max-w-[var(--container-page)] items-center gap-4 px-5 md:px-8">
+          <div className="mx-auto flex h-full max-w-[var(--container-page)] items-center gap-4 px-4 sm:px-5 lg:px-8">
             <Link
               href="/"
               aria-label="Posterium — nazad na ulaz"
-              className="flex shrink-0 items-center"
+              className="group flex shrink-0 items-center"
             >
-              <Wordmark
-                variant={heroTone ? "ivory" : "warm"}
-                className="text-[15px] tracking-[0.16em] uppercase md:text-[16px]"
-              />
+              <PosterBrandLockup heroTone={heroTone} />
             </Link>
 
             <PosterDomainToggle
@@ -201,7 +197,7 @@ export function PosterHeader() {
 
             <nav
               aria-label="Glavna navigacija za postere"
-              className="hidden flex-1 items-center justify-center gap-7 lg:flex"
+              className="hidden flex-1 items-center justify-center gap-5 lg:flex xl:gap-7"
             >
               {PRIMARY_NAV.map((item) => (
                 <HeaderNavLink
@@ -216,10 +212,10 @@ export function PosterHeader() {
             <div className="ml-auto hidden items-center gap-2 lg:flex">
               <span
                 className={cn(
-                  "caption inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-[10px] tracking-[0.18em]",
+                  "inline-flex h-8 items-center gap-1 rounded-[2px] border px-2.5 font-mono text-[10px] uppercase tracking-[0.16em]",
                   heroTone
-                    ? "text-paper-warm/72"
-                    : "text-ink-soft/62",
+                    ? "border-paper-warm/10 text-paper-warm/72"
+                    : "border-ink-soft/10 text-ink-soft/62",
                 )}
               >
                 SR
@@ -260,10 +256,10 @@ export function PosterHeader() {
                 aria-label={menuOpen ? "Zatvori meni" : "Otvori meni"}
                 aria-expanded={menuOpen}
                 className={cn(
-                  "inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-[180ms]",
+                  "inline-flex h-9 w-9 items-center justify-center rounded-[2px] border transition-colors duration-[180ms]",
                   heroTone
-                    ? "text-paper-warm hover:bg-paper-warm/8"
-                    : "text-ink-soft hover:bg-ink-soft/5",
+                    ? "border-paper-warm/10 text-paper-warm hover:bg-paper-warm/8"
+                    : "border-ink-soft/10 text-ink-soft hover:bg-ink-soft/5",
                 )}
               >
                 <HamburgerIcon open={menuOpen} />
@@ -349,10 +345,10 @@ function PosterDomainToggle({
     <nav
       aria-label="Posterium sekcije"
       className={cn(
-        "items-center rounded-full border p-1 shadow-[0_10px_28px_-24px_rgb(0_0_0_/_0.28)]",
+        "items-center rounded-[3px] border p-0.5 shadow-[0_12px_28px_-24px_rgb(19_27_31_/_0.28)]",
         heroTone
-          ? "border-paper-warm/12 bg-[rgb(18_32_38_/_0.32)] backdrop-blur-sm"
-          : "border-ink-soft/10 bg-paper-cool/92 backdrop-blur-sm",
+          ? "border-paper-warm/12 bg-[rgb(18_32_38_/_0.28)] backdrop-blur-sm"
+          : "border-ink-soft/10 bg-paper-cool/86 backdrop-blur-sm",
         className,
       )}
     >
@@ -360,9 +356,11 @@ function PosterDomainToggle({
         href="/posteri"
         aria-current="page"
         className={cn(
-          "inline-flex min-h-8 min-w-[82px] items-center justify-center rounded-full px-4",
-          "caption text-[10px] tracking-[0.2em]",
-          "bg-accent text-paper-warm shadow-[0_8px_16px_-12px_rgb(255_106_61_/_0.32)]",
+          "inline-flex min-h-8 min-w-[76px] items-center justify-center rounded-[2px] px-3",
+          "caption text-[10px] tracking-[0.18em]",
+          heroTone
+            ? "bg-paper-warm text-ink-deep shadow-[0_8px_18px_-15px_rgb(255_245_234_/_0.34)]"
+            : "bg-ink-soft text-paper-warm shadow-[0_8px_18px_-15px_rgb(19_27_31_/_0.34)]",
         )}
       >
         Posteri
@@ -370,16 +368,41 @@ function PosterDomainToggle({
       <Link
         href="/modeli"
         className={cn(
-          "inline-flex min-h-8 min-w-[82px] items-center justify-center rounded-full px-4",
-          "caption text-[10px] tracking-[0.2em]",
+          "inline-flex min-h-8 min-w-[76px] items-center justify-center rounded-[2px] px-3",
+          "caption text-[10px] tracking-[0.18em]",
           heroTone
-            ? "text-paper-warm/62 hover:text-paper-warm"
-            : "text-ink-soft/62 hover:text-accent",
+            ? "text-paper-warm/62 hover:bg-paper-warm/8 hover:text-paper-warm"
+            : "text-ink-soft/62 hover:bg-ink-soft/5 hover:text-ink-soft",
         )}
       >
-        Autići
+        Modeli
       </Link>
     </nav>
+  );
+}
+
+function PosterBrandLockup({ heroTone }: { heroTone: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex items-center gap-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-[160ms] sm:text-[11px]",
+        heroTone
+          ? "text-paper-warm group-hover:text-accent-soft"
+          : "text-ink-deep group-hover:text-accent",
+      )}
+    >
+      <span>POSTERIUM</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "h-3.5 w-px",
+          heroTone ? "bg-paper-warm/34" : "bg-ink-soft/22",
+        )}
+      />
+      <span className={heroTone ? "text-accent-soft" : "text-accent"}>
+        POSTERI
+      </span>
+    </span>
   );
 }
 
@@ -401,7 +424,7 @@ function HeaderNavLink({
     <Link
       href={item.href}
       className={cn(
-        "caption relative py-2 text-[11px] tracking-[0.22em]",
+        "relative py-2 font-mono text-[10px] uppercase tracking-[0.16em] xl:text-[11px]",
         "transition-colors duration-[120ms]",
         tone === "hero" &&
           (active
@@ -418,7 +441,7 @@ function HeaderNavLink({
           aria-hidden="true"
           className={cn(
             "absolute inset-x-1 -bottom-[1px] h-px",
-            tone === "hero" ? "bg-accent-soft" : "bg-accent",
+            tone === "hero" ? "bg-paper-warm/78" : "bg-accent",
           )}
         />
       )}
@@ -442,7 +465,7 @@ function HeaderIconLink({
       href={href}
       aria-label={label}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-[180ms]",
+        "inline-flex h-8 w-8 items-center justify-center rounded-[2px] border transition-colors duration-[180ms]",
         tone === "hero" &&
           "border-paper-warm/10 text-paper-warm/78 hover:bg-paper-warm/8 hover:text-paper-warm",
         tone === "warm" &&

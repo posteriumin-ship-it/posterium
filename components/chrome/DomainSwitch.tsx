@@ -24,12 +24,12 @@ export function DomainSwitch({
     <nav
       aria-label="Posterium domain switch"
       className={cn(
-        "inline-flex items-center rounded-full border p-1",
-        "shadow-[0_10px_28px_-24px_rgb(0_0_0_/_0.28)]",
+        "inline-flex items-center rounded-[3px] border p-0.5",
+        "shadow-[0_12px_28px_-24px_rgb(0_0_0_/_0.32)]",
         variant === "warm" &&
-          "border-ink-soft/10 bg-paper-cool/92 backdrop-blur-sm",
+          "border-ink-soft/10 bg-paper-cool/86 backdrop-blur-sm",
         variant === "ivory" &&
-          "border-ivory/12 bg-carbon-soft/88 backdrop-blur-sm",
+          "border-line-mid bg-graphite-soft/88 backdrop-blur-sm",
         className,
       )}
     >
@@ -42,22 +42,22 @@ export function DomainSwitch({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-9 min-w-[88px] items-center justify-center rounded-full px-4",
-              "caption text-[11px] tracking-[0.22em]",
-              "transition-[background-color,color,transform] duration-[var(--duration-short)]",
-              "[transition-timing-function:var(--ease-expo)] hover:-translate-y-px",
+              "inline-flex min-h-8 min-w-[76px] items-center justify-center rounded-[2px] px-3",
+              "caption text-[10px] tracking-[0.18em]",
+              "transition-[background-color,border-color,color] duration-[var(--duration-short)]",
+              "[transition-timing-function:var(--ease-expo)]",
               variant === "warm" &&
                 active &&
-                "bg-accent text-paper-warm shadow-[0_8px_16px_-12px_rgb(255_106_61_/_0.32)]",
+                "bg-ink-soft text-paper-warm shadow-[0_8px_18px_-15px_rgb(19_27_31_/_0.34)]",
               variant === "warm" &&
                 !active &&
-                "text-ink-soft/62 hover:text-accent",
+                "text-ink-soft/62 hover:bg-ink-soft/5 hover:text-ink-soft",
               variant === "ivory" &&
                 active &&
-                "bg-accent text-paper-warm shadow-[0_8px_16px_-12px_rgb(255_106_61_/_0.32)]",
+                "border border-steel/24 bg-steel-dim text-steel shadow-[0_8px_20px_-16px_rgb(125_164_178_/_0.34)]",
               variant === "ivory" &&
                 !active &&
-                "text-ivory/62 hover:text-ivory",
+                "border border-transparent text-chalk-dim hover:bg-steel-glow hover:text-chalk",
             )}
           >
             {item.label}

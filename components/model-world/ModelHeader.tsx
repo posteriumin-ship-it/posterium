@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DomainSwitch } from "@/components/chrome/DomainSwitch";
-import { Wordmark } from "@/components/chrome/Wordmark";
 import { cn } from "@/lib/utils/cn";
 
 interface NavItem {
@@ -52,35 +51,39 @@ export function ModelHeader() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-50 w-full border-b",
-          "transition-[border-color,box-shadow] duration-[360ms]",
+          "sticky top-0 z-50 w-full border-b bg-graphite/92 backdrop-blur-xl",
+          "transition-[background-color,border-color,box-shadow] duration-[360ms]",
           "[transition-timing-function:var(--ease-expo)]",
           scrolled
-            ? "header-scrolled border-accent/22"
-            : "header-glass border-ivory/8",
+            ? "border-steel/18 shadow-[0_18px_44px_-34px_rgb(0_0_0_/_0.74)]"
+            : "border-line",
         )}
       >
-        <div className="mx-auto flex h-16 max-w-[var(--container-page)] items-center gap-6 px-5 md:h-[72px] md:px-8">
+        <div className="mx-auto flex h-[60px] max-w-[var(--container-page)] items-center gap-4 px-4 sm:px-5 lg:px-8">
           <Link
             href="/"
             aria-label="Posterium — nazad na ulaz"
-            className="flex shrink-0 items-center"
+            className="group flex shrink-0 items-center"
           >
-            <Wordmark
-              variant="ivory"
-              className="text-[15px] tracking-[0.18em] uppercase md:text-[16px]"
-            />
+            <span className="flex items-center gap-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-chalk transition-colors duration-[160ms] group-hover:text-steel sm:text-[11px]">
+              <span>POSTERIUM</span>
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-px bg-line-hi"
+              />
+              <span className="text-steel">MODELI</span>
+            </span>
           </Link>
 
           <DomainSwitch
             activeDomain="modeli"
             variant="ivory"
-            className="hidden lg:inline-flex"
+            className="hidden xl:inline-flex"
           />
 
           <nav
             aria-label="Model world navigacija"
-            className="hidden flex-1 items-center justify-center gap-8 md:flex"
+            className="hidden flex-1 items-center justify-center gap-5 md:flex xl:gap-7"
           >
             {PRIMARY_NAV.map((item) => (
               <HeaderNavLink key={item.href} item={item} pathname={pathname} />
@@ -96,23 +99,19 @@ export function ModelHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="caption text-[11px] tracking-[0.22em] text-ivory/54 transition-colors duration-[120ms] hover:text-accent"
+                  className="font-mono text-[10px] uppercase tracking-[0.16em] text-chalk-dim transition-colors duration-[120ms] hover:text-steel"
                 >
                   {item.label}
                 </Link>
               ))}
             </nav>
 
-            <span className="caption hidden text-[11px] tracking-[0.22em] text-ivory/52 lg:inline-flex">
-              Modeli
-            </span>
-
             <button
               type="button"
               onClick={() => setMenuOpen((value) => !value)}
               aria-label={menuOpen ? "Zatvori meni" : "Otvori meni"}
               aria-expanded={menuOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ivory transition-colors duration-[120ms] hover:bg-accent/12 md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-line text-chalk transition-colors duration-[120ms] hover:border-steel/24 hover:bg-steel-glow hover:text-steel md:hidden"
             >
               <HamburgerIcon open={menuOpen} />
             </button>
@@ -122,7 +121,7 @@ export function ModelHeader() {
 
       {menuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-carbon-soft md:hidden"
+          className="fixed inset-0 z-40 bg-graphite md:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobilna navigacija za modele"
@@ -147,7 +146,7 @@ export function ModelHeader() {
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "font-serif py-3 text-[30px] leading-tight",
-                      active ? "text-accent" : "text-ivory/70",
+                      active ? "text-steel" : "text-chalk-mid",
                     )}
                   >
                     {item.label}
@@ -156,8 +155,8 @@ export function ModelHeader() {
               })}
             </nav>
 
-            <div className="mt-8 border-t border-ivory/10 pt-6">
-              <p className="caption text-[12px] tracking-[0.22em] text-ivory/45">
+            <div className="mt-8 border-t border-line-mid pt-6">
+              <p className="caption text-[12px] tracking-[0.18em] text-chalk-dim">
                 Collector showroom · metalni · sklapanje
               </p>
             </div>
@@ -168,7 +167,7 @@ export function ModelHeader() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="font-serif py-2 text-[24px] leading-tight text-ivory/88"
+                  className="font-serif py-2 text-[24px] leading-tight text-chalk"
                 >
                   {item.label}
                 </Link>
@@ -179,9 +178,9 @@ export function ModelHeader() {
               href="/"
               onClick={() => setMenuOpen(false)}
               className={cn(
-                "mt-auto inline-flex h-12 w-full items-center justify-center rounded-full",
-                "border border-ivory/14 bg-ivory/0 text-ivory",
-                "caption text-[12px] tracking-[0.22em]",
+                "mt-auto inline-flex h-12 w-full items-center justify-center rounded-[2px]",
+                "border border-line-mid bg-steel-glow text-chalk",
+                "caption text-[12px] tracking-[0.18em]",
               )}
             >
               Nazad na ulaz
@@ -212,9 +211,9 @@ function HeaderNavLink({
     <Link
       href={item.href}
       className={cn(
-        "caption relative py-2 text-[11px] tracking-[0.22em]",
+        "relative py-2 font-mono text-[10px] uppercase tracking-[0.16em] xl:text-[11px]",
         "transition-colors duration-[120ms]",
-        active ? "text-accent" : "text-ivory/62 hover:text-accent",
+        active ? "text-steel" : "text-chalk-dim hover:text-chalk",
       )}
       aria-current={active ? "page" : undefined}
     >
@@ -222,7 +221,7 @@ function HeaderNavLink({
       {active && (
         <span
           aria-hidden="true"
-          className="absolute inset-x-2 -bottom-[1px] h-px bg-accent"
+          className="absolute inset-x-1 -bottom-[1px] h-px bg-steel/80"
         />
       )}
     </Link>
