@@ -66,7 +66,7 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
           className="absolute inset-0 opacity-[0.018] [background-image:linear-gradient(rgb(255_255_255)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255)_1px,transparent_1px)] [background-size:72px_72px]"
         />
 
-        <div className="relative mx-auto max-w-[var(--container-page)] px-4 py-8 sm:px-6 md:px-8 md:py-10 lg:py-12">
+        <div className="relative mx-auto max-w-[var(--container-page)] px-4 py-6 sm:px-6 sm:py-8 md:px-8 md:py-10 lg:py-12">
           <div className="flex flex-col gap-4 border-b border-line pb-4 md:flex-row md:items-center md:justify-between">
             <nav className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim">
               <Link
@@ -94,10 +94,12 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
 
             <Link
               href={category.href}
-              className="inline-flex w-fit items-center gap-2 rounded-[2px] border border-line px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim transition-colors duration-[120ms] hover:border-line-mid hover:bg-steel-glow hover:text-chalk"
+              className="inline-flex max-w-full items-center gap-2 rounded-[2px] border border-line px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim transition-colors duration-[120ms] hover:border-line-mid hover:bg-steel-glow hover:text-chalk"
             >
               <span aria-hidden="true">←</span>
-              Nazad na {category.navLabel.toLowerCase()}
+              <span className="min-w-0 break-words">
+                Nazad na {category.navLabel.toLowerCase()}
+              </span>
             </Link>
           </div>
 
@@ -158,9 +160,9 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
                 <div className="mt-6 flex flex-col gap-2">
                   <Link
                     href={getModelInquiryHref(product)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-[2px] bg-chalk px-4 text-graphite transition-[background-color,transform] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-steel"
+                    className="inline-flex min-h-11 items-center justify-center rounded-[2px] bg-chalk px-3 text-center text-graphite transition-[background-color,transform] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-steel"
                   >
-                    <span className="font-mono text-[10px] uppercase tracking-[0.18em]">
+                    <span className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em]">
                       {availability.ctaLabel}
                     </span>
                     <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
@@ -251,7 +253,7 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
                   Sledeći korak
                 </p>
                 <h3 className="mt-3 font-serif text-[22px] leading-[1.12] tracking-normal text-chalk">
-                  Inquiry ostaje ručan i vezan za ovaj model.
+                  Upit ostaje ručan i vezan za ovaj model.
                 </h3>
                 <p className="mt-3 font-serif text-[15px] leading-[1.62] tracking-normal text-chalk-mid">
                   Status prati ručno zabeleženu dostupnost i vodi ka jasnom
@@ -259,7 +261,7 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
                 </p>
                 <Link
                   href={getModelInquiryHref(product)}
-                  className="mt-5 inline-flex w-full items-center justify-center rounded-[2px] border border-steel/30 bg-steel-dim px-4 py-3 font-mono text-[9px] uppercase tracking-[0.18em] text-steel transition-colors duration-[120ms] hover:bg-steel-glow hover:text-chalk"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-[2px] border border-steel/30 bg-steel-dim px-3 py-3 text-center font-mono text-[9px] uppercase leading-relaxed tracking-[0.16em] text-steel transition-colors duration-[120ms] hover:bg-steel-glow hover:text-chalk"
                 >
                   {availability.ctaLabel} →
                 </Link>

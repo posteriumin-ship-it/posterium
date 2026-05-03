@@ -93,12 +93,14 @@ export async function ModelListingPage({
         }}
       >
         <div className="mx-auto max-w-[1360px] px-4 py-8 min-[901px]:px-8 min-[901px]:py-12">
-          <nav className="mb-5 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim">
+          <nav className="mb-5 flex min-w-0 flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim">
             <Link href="/modeli" className="transition-colors duration-[180ms] hover:text-chalk">
               Modeli
             </Link>
             <span className="text-chalk-ghost">/</span>
-            <span className="text-chalk-mid">{definition.label}</span>
+            <span className="min-w-0 break-words text-chalk-mid">
+              {definition.label}
+            </span>
           </nav>
 
           <div className="grid gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_auto] min-[901px]:items-end">

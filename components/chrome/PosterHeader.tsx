@@ -181,11 +181,11 @@ export function PosterHeader() {
               : "border-ink-soft/10 bg-paper-warm/92 shadow-[0_16px_34px_-30px_rgb(19_27_31_/_0.22)] backdrop-blur-md",
           )}
         >
-          <div className="mx-auto flex h-full max-w-[var(--container-page)] items-center gap-4 px-4 sm:px-5 lg:px-8">
+          <div className="mx-auto flex h-full max-w-[var(--container-page)] items-center gap-3 px-4 sm:gap-4 sm:px-5 lg:px-8">
             <Link
               href="/"
               aria-label="Posterium — nazad na ulaz"
-              className="group flex shrink-0 items-center"
+              className="group flex min-w-0 shrink-0 items-center"
             >
               <PosterBrandLockup heroTone={heroTone} />
             </Link>
@@ -385,7 +385,7 @@ function PosterBrandLockup({ heroTone }: { heroTone: boolean }) {
   return (
     <span
       className={cn(
-        "flex items-center gap-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-[160ms] sm:text-[11px]",
+        "flex min-w-0 items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] transition-colors duration-[160ms] min-[380px]:gap-2.5 min-[380px]:text-[10px] min-[380px]:tracking-[0.18em] sm:text-[11px]",
         heroTone
           ? "text-paper-warm group-hover:text-accent-soft"
           : "text-ink-deep group-hover:text-accent",

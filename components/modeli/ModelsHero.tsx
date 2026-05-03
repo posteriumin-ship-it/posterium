@@ -28,7 +28,7 @@ const HERO_META = [
 
 export function ModelsHero() {
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-60px)] flex-col overflow-hidden border-b border-line">
+    <section className="relative isolate flex flex-col overflow-hidden border-b border-line min-[901px]:min-h-[calc(100svh-60px)]">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-graphite)_0%,var(--color-graphite-soft)_100%)]"
@@ -48,7 +48,7 @@ export function ModelsHero() {
       />
 
       <div className="relative mx-auto flex w-full max-w-[1360px] flex-1 items-center px-4 py-10 min-[901px]:px-8 min-[901px]:py-20">
-        <div className="grid w-full items-center gap-12 min-[901px]:grid-cols-2 min-[901px]:gap-[72px]">
+        <div className="grid w-full items-center gap-10 min-[901px]:grid-cols-2 min-[901px]:gap-[72px]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-[2px] border border-steel/20 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.22em] text-steel">
               <span
@@ -71,7 +71,7 @@ export function ModelsHero() {
               složena kao miran collector showroom, ne kao bučan katalog.
             </p>
 
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row min-[901px]:mt-10">
               <Link
                 href="/modeli/metalni"
                 className="inline-flex min-h-11 items-center justify-center rounded-[2px] bg-chalk px-6 font-mono text-[9px] uppercase tracking-[0.18em] text-graphite transition-opacity duration-[180ms] hover:opacity-85"
@@ -86,7 +86,7 @@ export function ModelsHero() {
               </Link>
             </div>
 
-            <div className="mt-8 flex flex-col gap-2.5 min-[901px]:hidden">
+            <div className="mt-7 flex flex-col gap-2.5 min-[901px]:hidden">
               {HERO_PATHS.map((path) => (
                 <HeroPathCard key={path.href} path={path} />
               ))}
@@ -102,7 +102,7 @@ export function ModelsHero() {
       </div>
 
       <div className="relative border-t border-line">
-        <div className="mx-auto flex h-12 max-w-[1360px] items-center overflow-x-auto px-4 min-[901px]:px-8">
+        <div className="mx-auto flex h-12 max-w-[1360px] items-center overflow-x-auto px-4 [scrollbar-width:none] min-[901px]:px-8 [&::-webkit-scrollbar]:hidden">
           {HERO_META.map((item, index) => (
             <div
               key={item.label}

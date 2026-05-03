@@ -51,8 +51,8 @@ export function ProductCard({ product }: { product: ModelProduct }) {
         </div>
 
         <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-3.5">
-          <div className="flex flex-col gap-2 min-[520px]:flex-row min-[520px]:items-start min-[520px]:justify-between">
-            <h3 className="min-w-0 break-words font-serif text-[15px] leading-[1.18] tracking-normal text-chalk sm:text-[16px]">
+          <div className="flex flex-col gap-2 min-[640px]:flex-row min-[640px]:items-start min-[640px]:justify-between">
+            <h3 className="min-w-0 flex-1 break-words font-serif text-[15px] leading-[1.18] tracking-normal text-chalk sm:text-[16px]">
               {product.name}
             </h3>
             <ModelAvailabilityBadge availability={product.availability} />
