@@ -59,13 +59,13 @@ export function ModelHeader() {
             : "border-line",
         )}
       >
-        <div className="mx-auto flex h-[60px] max-w-[var(--container-page)] items-center gap-4 px-4 sm:px-5 lg:px-8">
+        <div className="mx-auto flex h-[60px] max-w-[var(--container-page)] items-center gap-3 px-4 sm:gap-4 sm:px-5 lg:px-8">
           <Link
             href="/"
             aria-label="Posterium — nazad na ulaz"
-            className="group flex shrink-0 items-center"
+            className="group flex min-w-0 shrink-0 items-center"
           >
-            <span className="flex items-center gap-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-chalk transition-colors duration-[160ms] group-hover:text-steel sm:text-[11px]">
+            <span className="flex min-w-0 items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-chalk transition-colors duration-[160ms] group-hover:text-steel min-[380px]:gap-2.5 min-[380px]:text-[10px] min-[380px]:tracking-[0.18em] sm:text-[11px]">
               <span>POSTERIUM</span>
               <span
                 aria-hidden="true"
@@ -145,7 +145,7 @@ export function ModelHeader() {
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      "font-serif py-3 text-[30px] leading-tight",
+                      "break-words py-3 font-serif text-[28px] leading-tight min-[380px]:text-[30px]",
                       active ? "text-steel" : "text-chalk-mid",
                     )}
                   >

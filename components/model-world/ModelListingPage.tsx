@@ -92,7 +92,7 @@ export async function ModelListingPage({
               : "radial-gradient(circle at 80% 30%, rgba(255,205,140,0.04) 0%, transparent 50%), var(--color-graphite-soft)",
         }}
       >
-        <div className="mx-auto max-w-[1360px] px-4 py-10 min-[901px]:px-8 min-[901px]:py-12">
+        <div className="mx-auto max-w-[1360px] px-4 py-8 min-[901px]:px-8 min-[901px]:py-12">
           <nav className="mb-5 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim">
             <Link href="/modeli" className="transition-colors duration-[180ms] hover:text-chalk">
               Modeli
@@ -151,7 +151,7 @@ export async function ModelListingPage({
         resetHref={definition.href}
       >
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-2.5 min-[760px]:gap-3.5 min-[1200px]:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[760px]:gap-3.5 min-[1200px]:grid-cols-3">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

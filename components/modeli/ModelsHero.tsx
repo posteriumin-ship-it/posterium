@@ -28,7 +28,7 @@ const HERO_META = [
 
 export function ModelsHero() {
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-64px)] flex-col overflow-hidden border-b border-line md:min-h-[calc(100svh-72px)]">
+    <section className="relative isolate flex min-h-[calc(100svh-60px)] flex-col overflow-hidden border-b border-line">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-graphite)_0%,var(--color-graphite-soft)_100%)]"
@@ -47,7 +47,7 @@ export function ModelsHero() {
         className="absolute inset-0 bg-[radial-gradient(circle_at_78%_24%,var(--color-steel-glow)_0%,transparent_34%),radial-gradient(circle_at_18%_70%,rgb(255_255_255_/_0.025)_0%,transparent_42%)]"
       />
 
-      <div className="relative mx-auto flex w-full max-w-[1360px] flex-1 items-center px-4 py-16 min-[901px]:px-8 min-[901px]:py-20">
+      <div className="relative mx-auto flex w-full max-w-[1360px] flex-1 items-center px-4 py-10 min-[901px]:px-8 min-[901px]:py-20">
         <div className="grid w-full items-center gap-12 min-[901px]:grid-cols-2 min-[901px]:gap-[72px]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-[2px] border border-steel/20 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.22em] text-steel">
@@ -58,7 +58,7 @@ export function ModelsHero() {
               Posterium Models
             </p>
 
-            <h1 className="mt-7 max-w-[760px] font-serif text-[40px] leading-none tracking-normal text-chalk sm:text-[52px] lg:text-[64px] xl:text-[72px]">
+            <h1 className="mt-6 max-w-[760px] font-serif text-[36px] leading-none tracking-normal text-chalk sm:text-[52px] lg:text-[64px] xl:text-[72px]">
               Kolekcionarski
               <br />
               <em className="font-serif italic text-chalk-mid">
@@ -84,6 +84,12 @@ export function ModelsHero() {
               >
                 Modeli za sklapanje
               </Link>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-2.5 min-[901px]:hidden">
+              {HERO_PATHS.map((path) => (
+                <HeroPathCard key={path.href} path={path} />
+              ))}
             </div>
           </div>
 
@@ -136,12 +142,12 @@ function HeroPathCard({
       <div className="relative aspect-[16/6] overflow-hidden">
         {path.tone === "metal" ? <MetalCarVisual /> : <KitCarVisual />}
       </div>
-      <div className="flex items-center justify-between gap-4 bg-graphite-soft px-[18px] py-3.5">
+      <div className="flex flex-col items-start gap-3 bg-graphite-soft px-4 py-3.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between min-[901px]:px-[18px]">
         <div className="min-w-0">
           <p className="truncate font-serif text-[17px] leading-tight text-chalk">
             {path.label}
           </p>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.13em] text-chalk-dim">
+          <p className="mt-1 break-words font-mono text-[9px] uppercase tracking-[0.13em] text-chalk-dim">
             {path.sub}
           </p>
         </div>

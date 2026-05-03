@@ -68,7 +68,7 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
 
         <div className="relative mx-auto max-w-[var(--container-page)] px-4 py-8 sm:px-6 md:px-8 md:py-10 lg:py-12">
           <div className="flex flex-col gap-4 border-b border-line pb-4 md:flex-row md:items-center md:justify-between">
-            <nav className="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim">
+            <nav className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-chalk-dim">
               <Link
                 href="/modeli"
                 className="transition-colors duration-[120ms] hover:text-chalk"
@@ -87,7 +87,9 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
               <span aria-hidden="true" className="text-chalk-ghost">
                 /
               </span>
-              <span className="text-chalk-mid">{product.name}</span>
+              <span className="min-w-0 break-words text-chalk-mid">
+                {product.name}
+              </span>
             </nav>
 
             <Link
@@ -107,7 +109,7 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
                 scaleClassName="bottom-4 right-4 rounded-[2px] border border-line bg-graphite/75 px-3 py-1.5 text-[10px] text-chalk-mid backdrop-blur-sm"
               />
 
-              <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="mt-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                 {getGallerySignals(product).map((item) => (
                   <div
                     key={item.label}
@@ -116,7 +118,7 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
                     <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-chalk-dim">
                       {item.label}
                     </p>
-                    <p className="mt-1 truncate font-serif text-[13px] leading-tight text-chalk-mid">
+                    <p className="mt-1 break-words font-serif text-[13px] leading-tight text-chalk-mid">
                       {item.value}
                     </p>
                   </div>
@@ -129,14 +131,14 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
               <p className="mt-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-steel">
                 {getHeroMetaLine(product, catalogProduct)}
               </p>
-              <h1 className="mt-4 font-serif text-[38px] leading-[1.02] tracking-normal text-chalk sm:text-[48px] lg:text-[52px]">
+              <h1 className="mt-4 break-words font-serif text-[34px] leading-[1.03] tracking-normal text-chalk sm:text-[48px] lg:text-[52px]">
                 {product.name}
               </h1>
               <p className="mt-5 font-serif text-[16px] leading-[1.68] tracking-normal text-chalk-mid">
                 {product.story}
               </p>
 
-              <div className="mt-7 grid grid-cols-2 gap-2">
+              <div className="mt-7 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
                 {keyFacts.map((fact) => (
                   <FactTile key={fact.label} fact={fact} compact />
                 ))}
@@ -193,12 +195,12 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
                 Brzi pregled bez viška kataloškog šuma.
               </h2>
               <p className="mt-4 font-serif text-[15px] leading-[1.68] tracking-normal text-chalk-mid">
-                Prikazujemo samo podatke koji postoje u katalogu ili javnom
-                sadržaju proizvoda. Prazna polja ostaju nevidljiva.
+                Specifikacije su grupisane tako da brzo vidiš ono što je
+                bitno, bez pretvaranja stranice u suvu tabelu.
               </p>
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-2 min-[520px]:grid-cols-2 xl:grid-cols-4">
               {facts.map((fact) => (
                 <FactTile key={fact.label} fact={fact} />
               ))}
@@ -216,8 +218,8 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
               </p>
               <h2 className="mt-4 font-serif text-[30px] leading-[1.1] tracking-normal text-chalk sm:text-[36px]">
                 {product.category === "metalni"
-                  ? "Collector kontekst sada živi ovde."
-                  : "Build kontekst sada živi ovde."}
+                  ? "Collector kontekst."
+                  : "Build kontekst."}
               </h2>
               <div className="mt-6 space-y-4 font-serif text-[16px] leading-[1.7] tracking-normal text-chalk-mid">
                 {getDescriptionParagraphs(product, catalogProduct).map((paragraph) => (
@@ -252,8 +254,8 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
                   Inquiry ostaje ručan i vezan za ovaj model.
                 </h3>
                 <p className="mt-3 font-serif text-[15px] leading-[1.62] tracking-normal text-chalk-mid">
-                  Status prikazan ovde koristi isti resolved availability kao
-                  listing, uključujući owner override kada postoji.
+                  Status prati ručno zabeleženu dostupnost i vodi ka jasnom
+                  upitu za baš ovaj model.
                 </p>
                 <Link
                   href={getModelInquiryHref(product)}
@@ -268,13 +270,13 @@ export function ModelProductPage({ product }: { product: ModelProduct }) {
           <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href={category.href}
-              className="inline-flex items-center font-mono text-[10px] uppercase tracking-[0.16em] text-chalk-dim transition-colors duration-[120ms] hover:text-chalk"
+              className="inline-flex items-center break-words font-mono text-[10px] uppercase tracking-[0.16em] text-chalk-dim transition-colors duration-[120ms] hover:text-chalk"
             >
               ← Nazad na {category.label.toLowerCase()}
             </Link>
             <Link
               href={otherCategory.href}
-              className="inline-flex items-center font-mono text-[10px] uppercase tracking-[0.16em] text-chalk-dim transition-colors duration-[120ms] hover:text-steel"
+              className="inline-flex items-center break-words font-mono text-[10px] uppercase tracking-[0.16em] text-chalk-dim transition-colors duration-[120ms] hover:text-steel"
             >
               Pogledaj i {otherCategory.navLabel.toLowerCase()}
               <span aria-hidden="true" className="ml-2">
@@ -307,7 +309,7 @@ function FactTile({
       </p>
       <p
         className={cn(
-          "mt-2 font-serif leading-[1.35] tracking-normal text-chalk-mid",
+          "mt-2 break-words font-serif leading-[1.35] tracking-normal text-chalk-mid",
           compact ? "text-[14px]" : "text-[15px]",
         )}
       >

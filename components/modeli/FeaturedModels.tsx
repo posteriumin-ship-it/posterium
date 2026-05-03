@@ -29,7 +29,7 @@ export function FeaturedModels() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 min-[760px]:gap-3 min-[1100px]:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[760px]:gap-3 min-[1100px]:grid-cols-4">
           {featured.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

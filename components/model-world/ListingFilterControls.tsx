@@ -56,9 +56,9 @@ export function ListingFilterControls({
 
   return (
     <>
-      <div className="sticky top-16 z-30 border-b border-line bg-graphite-soft/75 backdrop-blur-md md:top-[72px]">
-        <div className="mx-auto flex min-h-11 max-w-[1360px] items-center justify-between gap-4 px-4 py-2 min-[901px]:px-8">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="sticky top-[60px] z-30 border-b border-line bg-graphite-soft/75 backdrop-blur-md">
+        <div className="mx-auto flex min-h-11 max-w-[1360px] items-center justify-between gap-2 px-4 py-2 min-[901px]:gap-4 min-[901px]:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2 min-[420px]:gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -77,14 +77,14 @@ export function ListingFilterControls({
               )}
             </button>
 
-            <p className="shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-chalk-dim">
+            <p className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-chalk-dim min-[360px]:block">
               {activeFilterCount > 0
                 ? `${filteredCount} od ${totalCount}`
                 : `${totalCount} komada`}
             </p>
 
             {activePills.length > 0 && (
-              <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {activePills.map((pill) => (
                   <Link
                     key={pill.key}
@@ -121,7 +121,7 @@ export function ListingFilterControls({
 
       <div className="mx-auto flex max-w-[1360px] px-4 min-[901px]:px-8">
         <aside className="hidden w-[220px] shrink-0 border-r border-line pr-5 min-[901px]:block">
-          <div className="sticky top-[121px] max-h-[calc(100vh-121px)] overflow-y-auto py-7 md:top-[129px] md:max-h-[calc(100vh-129px)]">
+          <div className="sticky top-[105px] max-h-[calc(100vh-105px)] overflow-y-auto py-7">
             <FilterPanel
               groups={groups}
               activePills={activePills}
@@ -147,8 +147,8 @@ export function ListingFilterControls({
             onClick={() => setDrawerOpen(false)}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
-          <div className="absolute inset-y-0 left-0 w-[min(310px,calc(100vw-40px))] overflow-y-auto border-r border-line-mid bg-graphite-soft shadow-[0_24px_80px_-24px_rgb(0_0_0_/_0.75)]">
-            <div className="flex h-16 items-center justify-between border-b border-line px-5">
+          <div className="absolute inset-y-0 left-0 w-[min(340px,calc(100vw-24px))] overflow-y-auto border-r border-line-mid bg-graphite-soft shadow-[0_24px_80px_-24px_rgb(0_0_0_/_0.75)]">
+            <div className="flex h-[60px] items-center justify-between border-b border-line px-5">
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-chalk-dim">
                 Filteri
               </p>
