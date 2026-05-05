@@ -206,6 +206,49 @@ export async function ensureOwnerSchema() {
       `;
 
       await sql`
+        create table if not exists published_model_products (
+          id text primary key,
+          source_draft_id text not null unique references owner_product_drafts(id) on delete restrict,
+          source_candidate_id text,
+          source_row_id text,
+          source_batch_id text,
+          public_status text not null default 'draft_overlay' check (
+            public_status in ('draft_overlay', 'active', 'archived')
+          ),
+          product_family text,
+          product_type text,
+          category text,
+          target_path text,
+          slug text,
+          title text,
+          sku text,
+          original_supplier_sku text,
+          model_manufacturer text,
+          vehicle_brand text,
+          vehicle_model text,
+          vehicle_type text,
+          scale text,
+          year integer,
+          color text,
+          price numeric(12, 2),
+          currency text,
+          availability text,
+          seo_title text,
+          seo_description text,
+          public_payload jsonb not null,
+          validation_issues jsonb not null,
+          warnings jsonb not null,
+          raw_proposal jsonb not null,
+          source_snapshot jsonb not null,
+          published_at timestamptz,
+          archived_at timestamptz,
+          created_at timestamptz not null default now(),
+          updated_at timestamptz not null default now(),
+          created_by text
+        )
+      `;
+
+      await sql`
         alter table owner_events
         add column if not exists country_code text
       `;
@@ -326,6 +369,22 @@ export async function ensureOwnerSchema() {
       await sql`
         create index if not exists owner_product_drafts_source_batch_idx
         on owner_product_drafts (source_batch_id)
+      `;
+      await sql`
+        create index if not exists published_model_products_created_at_idx
+        on published_model_products (created_at desc)
+      `;
+      await sql`
+        create index if not exists published_model_products_status_idx
+        on published_model_products (public_status)
+      `;
+      await sql`
+        create index if not exists published_model_products_category_slug_idx
+        on published_model_products (category, slug)
+      `;
+      await sql`
+        create index if not exists published_model_products_source_batch_idx
+        on published_model_products (source_batch_id)
       `;
     })().catch((error) => {
       schemaPromise = null;

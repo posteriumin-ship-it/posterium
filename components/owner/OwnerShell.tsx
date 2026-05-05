@@ -8,6 +8,7 @@ const OWNER_NAV = [
   { href: "/owner/dobavljaci/importi", label: "Importi" },
   { href: "/owner/dobavljaci/kandidati", label: "Kandidati" },
   { href: "/owner/dobavljaci/draft-proizvodi", label: "Draft proizvodi" },
+  { href: "/owner/dobavljaci/objavljeni-modeli", label: "Objavljeni modeli" },
   { href: "/owner/analytics", label: "Analytics" },
 ] as const;
 
@@ -32,6 +33,13 @@ function isOwnerNavActive(href: string, pathname: string) {
   if (
     href === "/owner/dobavljaci/draft-proizvodi" &&
     pathname.startsWith("/owner/dobavljaci/draft-proizvodi")
+  ) {
+    return true;
+  }
+
+  if (
+    href === "/owner/dobavljaci/objavljeni-modeli" &&
+    pathname.startsWith("/owner/dobavljaci/objavljeni-modeli")
   ) {
     return true;
   }
