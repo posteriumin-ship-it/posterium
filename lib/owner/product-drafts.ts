@@ -69,6 +69,27 @@ export interface CreateOwnerProductDraftResult {
   created: boolean;
 }
 
+export interface UpdateOwnerProductDraftInput {
+  draftStatus?: OwnerProductDraftStatus;
+  productFamily?: string | null;
+  productType?: string | null;
+  title?: string;
+  slug?: string | null;
+  sku?: string | null;
+  originalSupplierSku?: string | null;
+  modelManufacturer?: string | null;
+  vehicleBrand?: string | null;
+  vehicleModel?: string | null;
+  vehicleType?: string | null;
+  scale?: string | null;
+  year?: number | null;
+  color?: string | null;
+  price?: number | null;
+  currency?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+}
+
 function toIsoString(value: unknown) {
   return value instanceof Date
     ? value.toISOString()
@@ -154,6 +175,16 @@ function normalizeDraftRow(row: Record<string, unknown>): OwnerProductDraftRecor
     updatedAt: toIsoString(row.updated_at),
     createdBy: toNullableText(row.created_by),
   };
+}
+
+function pickUpdatedValue<T>(
+  input: UpdateOwnerProductDraftInput,
+  key: keyof UpdateOwnerProductDraftInput,
+  fallback: T,
+) {
+  return Object.prototype.hasOwnProperty.call(input, key)
+    ? (input[key] as T)
+    : fallback;
 }
 
 function getDraftSummaryFields(candidate: OwnerProductCandidateRecord) {
@@ -384,4 +415,47 @@ export async function createOwnerProductDraftFromCandidate(
       created: false,
     };
   });
+}
+
+export async function updateOwnerProductDraft(
+  id: string,
+  input: UpdateOwnerProductDraftInput,
+): Promise<OwnerProductDraftRecord | null> {
+  const sql = getOwnerSql();
+  if (!sql) {
+    throw new Error("Owner database is not configured.");
+  }
+
+  await ensureOwnerSchema();
+
+  const current = await getOwnerProductDraftById(id);
+  if (!current) return null;
+
+  const rows = await sql`
+    update owner_product_drafts
+    set
+      draft_status = ${pickUpdatedValue(input, "draftStatus", current.draftStatus)},
+      product_family = ${pickUpdatedValue(input, "productFamily", current.productFamily)},
+      product_type = ${pickUpdatedValue(input, "productType", current.productType)},
+      title = ${pickUpdatedValue(input, "title", current.title)},
+      slug = ${pickUpdatedValue(input, "slug", current.slug)},
+      sku = ${pickUpdatedValue(input, "sku", current.sku)},
+      original_supplier_sku = ${pickUpdatedValue(input, "originalSupplierSku", current.originalSupplierSku)},
+      model_manufacturer = ${pickUpdatedValue(input, "modelManufacturer", current.modelManufacturer)},
+      vehicle_brand = ${pickUpdatedValue(input, "vehicleBrand", current.vehicleBrand)},
+      vehicle_model = ${pickUpdatedValue(input, "vehicleModel", current.vehicleModel)},
+      vehicle_type = ${pickUpdatedValue(input, "vehicleType", current.vehicleType)},
+      scale = ${pickUpdatedValue(input, "scale", current.scale)},
+      year = ${pickUpdatedValue(input, "year", current.year)},
+      color = ${pickUpdatedValue(input, "color", current.color)},
+      price = ${pickUpdatedValue(input, "price", current.price)},
+      currency = ${pickUpdatedValue(input, "currency", current.currency)},
+      seo_title = ${pickUpdatedValue(input, "seoTitle", current.seoTitle)},
+      seo_description = ${pickUpdatedValue(input, "seoDescription", current.seoDescription)},
+      updated_at = now()
+    where id = ${id.trim()}
+    returning *
+  `;
+
+  return rows[0] ? normalizeDraftRow(rows[0]) : null;
 }

@@ -153,11 +153,10 @@ export default async function OwnerProductDraftsPage() {
                       </td>
                       <td className="border-b border-ivory/10 px-4 py-4">
                         <Link
-                          href={`/owner/dobavljaci/draft-proizvodi?draft=${draft.id}`}
-                          className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/38 transition-colors duration-[120ms] hover:text-ivory/62"
-                          aria-label={`Draft detail placeholder for ${draft.id}`}
+                          href={`/owner/dobavljaci/draft-proizvodi/${draft.id}`}
+                          className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/62 transition-colors duration-[120ms] hover:text-ivory"
                         >
-                          Phase 17C
+                          Detalj
                         </Link>
                       </td>
                     </tr>
