@@ -5,6 +5,7 @@ import {
   getProductCandidateById,
   type OwnerProductCandidateRecord,
 } from "@/lib/owner/product-candidates";
+import { getOwnerProductDraftBySourceCandidateId } from "@/lib/owner/product-drafts";
 import {
   OwnerConfigNotice,
   OwnerSection,
@@ -12,6 +13,7 @@ import {
   formatOwnerDate,
 } from "@/components/owner/OwnerShell";
 import { ProductCandidateEditForm } from "@/components/owner/ProductCandidateEditForm";
+import { ProductDraftCreateButton } from "@/components/owner/ProductDraftCreateButton";
 
 function displayValue(value: string | number | null) {
   return value === null || value === "" ? "N/A" : String(value);
@@ -90,6 +92,9 @@ export default async function OwnerProductCandidateDetailPage({
 
   const candidate = await getProductCandidateById(id);
   if (!candidate) notFound();
+  const existingDraft = await getOwnerProductDraftBySourceCandidateId(
+    candidate.id,
+  );
 
   return (
     <OwnerShell
@@ -118,6 +123,51 @@ export default async function OwnerProductCandidateDetailPage({
           body="Sažetak čita jedan zapis iz `supplier_product_candidates`. Source snapshot ostaje vezan za odobren supplier import row."
         >
           <SummaryGrid candidate={candidate} />
+        </OwnerSection>
+
+        <OwnerSection
+          title="Internal draft product"
+          body="Ova akcija kreira owner-only draft zapis iz ready_for_product kandidata. Ne objavljuje proizvod, ne menja public katalog i ne povezuje draft sa /modeli stranicama."
+        >
+          {existingDraft ? (
+            <div className="rounded-[3px] border border-emerald-200/18 bg-emerald-200/[0.06] p-5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-emerald-100/76">
+                Draft product created
+              </p>
+              <p className="mt-3 font-serif text-[16px] leading-[1.58] text-ivory/76">
+                Interni draft proizvod već postoji za ovog kandidata.
+              </p>
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                <MetaRow label="Draft ID" value={existingDraft.id} />
+                <MetaRow label="Draft status" value={existingDraft.draftStatus} />
+                <MetaRow
+                  label="Created"
+                  value={formatOwnerDate(existingDraft.createdAt)}
+                />
+              </div>
+              <Link
+                href="/owner/dobavljaci/draft-proizvodi"
+                className="mt-5 inline-flex font-mono text-[11px] uppercase tracking-[0.16em] text-ivory/62 transition-colors duration-[120ms] hover:text-ivory"
+              >
+                Otvori draft proizvode
+              </Link>
+            </div>
+          ) : candidate.candidateStatus === "ready_for_product" ? (
+            <div className="rounded-[3px] border border-ivory/10 bg-carbon p-5">
+              <p className="mb-5 font-serif text-[15px] leading-[1.58] text-ivory/70">
+                Kandidat je spreman za kreiranje internog draft product zapisa.
+                Sledeća faza će dodati detaljan review/edit ekran za draft.
+              </p>
+              <ProductDraftCreateButton candidateId={candidate.id} />
+            </div>
+          ) : (
+            <div className="rounded-[3px] border border-ivory/10 bg-carbon p-5">
+              <p className="font-serif text-[15px] leading-[1.58] text-ivory/70">
+                Draft proizvod se može kreirati tek kada candidate status bude
+                `ready_for_product`.
+              </p>
+            </div>
+          )}
         </OwnerSection>
 
         <OwnerSection

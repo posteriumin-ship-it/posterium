@@ -164,6 +164,48 @@ export async function ensureOwnerSchema() {
       `;
 
       await sql`
+        create table if not exists owner_product_drafts (
+          id text primary key,
+          source_candidate_id text unique references supplier_product_candidates(id) on delete set null,
+          source_row_id text,
+          source_batch_id text,
+          draft_status text not null default 'draft' check (
+            draft_status in (
+              'draft',
+              'needs_review',
+              'ready_for_publish',
+              'rejected',
+              'archived'
+            )
+          ),
+          product_family text,
+          product_type text,
+          title text,
+          slug text,
+          sku text,
+          original_supplier_sku text,
+          model_manufacturer text,
+          vehicle_brand text,
+          vehicle_model text,
+          vehicle_type text,
+          scale text,
+          year integer,
+          color text,
+          price numeric(12, 2),
+          currency text,
+          seo_title text,
+          seo_description text,
+          validation_issues jsonb not null,
+          warnings jsonb not null,
+          raw_proposal jsonb not null,
+          source_snapshot jsonb not null,
+          created_at timestamptz not null default now(),
+          updated_at timestamptz not null default now(),
+          created_by text
+        )
+      `;
+
+      await sql`
         alter table owner_events
         add column if not exists country_code text
       `;
@@ -272,6 +314,18 @@ export async function ensureOwnerSchema() {
       await sql`
         create index if not exists supplier_product_candidates_source_batch_idx
         on supplier_product_candidates (source_batch_id)
+      `;
+      await sql`
+        create index if not exists owner_product_drafts_created_at_idx
+        on owner_product_drafts (created_at desc)
+      `;
+      await sql`
+        create index if not exists owner_product_drafts_status_idx
+        on owner_product_drafts (draft_status)
+      `;
+      await sql`
+        create index if not exists owner_product_drafts_source_batch_idx
+        on owner_product_drafts (source_batch_id)
       `;
     })().catch((error) => {
       schemaPromise = null;
