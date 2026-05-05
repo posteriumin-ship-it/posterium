@@ -223,6 +223,33 @@ export async function getPublishedModelProductBySourceDraftId(
   return rows[0] ? normalizeOverlayRow(rows[0]) : null;
 }
 
+export async function updatePublishedModelProductStatus(
+  id: string,
+  status: PublishedModelProductStatus,
+): Promise<PublishedModelProductRecord | null> {
+  const sql = getOwnerSql();
+  if (!sql) {
+    throw new Error("Owner database is not configured.");
+  }
+
+  await ensureOwnerSchema();
+
+  const rows = await sql`
+    update published_model_products
+    set
+      public_status = ${status},
+      archived_at = case
+        when ${status} = 'archived' then now()
+        else null
+      end,
+      updated_at = now()
+    where id = ${id.trim()}
+    returning *
+  `;
+
+  return rows[0] ? normalizeOverlayRow(rows[0]) : null;
+}
+
 export async function createPublishedModelProductFromDraft(
   draftId: string,
   createdBy?: string | null,
