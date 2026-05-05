@@ -19,11 +19,15 @@ export interface CatalogMoney {
 }
 
 export interface CatalogSourceSnapshot {
-  source: "content/models.ts";
+  source: "content/models.ts" | "published_model_products";
   legacyCategory: "metalni" | "sklapanje";
   legacyAvailability: "available" | "inquiry" | "sold-out";
   visualTone: string;
   featured: boolean;
+  overlayId?: string;
+  sourceDraftId?: string;
+  sourceCandidateId?: string | null;
+  publicStatus?: string;
 }
 
 export interface CatalogSeoFields {
