@@ -3,7 +3,7 @@ import { PosterHelpPage } from "@/components/poster-world/support/PosterHelpPage
 import { POSTERIUM_EMAIL, POSTERIUM_EMAIL_HREF, SHARED_CONTACT_HREF } from "@/content/support";
 
 export const metadata: Metadata = {
-  title: "Help Center",
+  title: "Pomoć za postere",
   description:
     "Odgovori na najčešća pitanja o Posterium posterima: kako poručiti, fotografije, pregled dizajna, izmene i isporuka.",
 };
@@ -92,19 +92,19 @@ export default function HelpPage() {
             {
               question: "Kada mogu da očekujem svoj poster?",
               answer: [
-                "Vreme izrade zavisi od složenosti postera i trenutnog broja porudžbina, ali cilj je da prvi pregled dizajna dobiješ u dogovorenom roku. Ako je porudžbina hitna, napiši nam to odmah kako bismo proverili da li možemo da je uklopimo.",
+                "Vreme izrade zavisi od složenosti postera i trenutnog broja porudžbina, ali cilj je da prvi pregled dizajna dobiješ u dogovorenom roku. Digitalni poster se isporučuje emailom bilo gde u svetu posle odobrenja i potvrđenog plaćanja. Print + Digital je dostupan samo za Ex-YU/Balkan i potvrđuje se pre finalne isporuke.",
               ],
             },
             {
               question: "Da li dobijam pregled dizajna pre štampe?",
               answer: [
-                "Da. Pre finalne isporuke dobijaš pregled dizajna. Tek nakon tvoje potvrde nastavljamo sa finalnom pripremom. To je važan deo procesa jer želimo da budeš siguran u izgled postera pre završnog koraka.",
+                "Da. Pre finalne isporuke dobijaš pregled dizajna. Tek nakon tvoje potvrde nastavljamo sa finalnom pripremom i ručnim dogovorom oko plaćanja. To je važan deo procesa jer želimo da budeš siguran u izgled postera pre završnog koraka.",
               ],
             },
             {
               question: "U kom formatu dobijam poster?",
               answer: [
-                "Poster dobijaš kao visokorezolucioni digitalni fajl, spreman za štampu ili čuvanje. Format zavisi od dogovorene dimenzije i namene, ali fajl pripremamo tako da bude praktičan za kvalitetnu izradu.",
+                "Digitalni poster dobijaš kao visokorezolucioni fajl, spreman za lično čuvanje ili lokalnu štampu. Digitalna isporuka je dostupna worldwide. Štampani poster uz digitalni fajl dostupan je samo za Ex-YU/Balkan; ne postoji worldwide fizička isporuka.",
               ],
             },
           ],
@@ -115,13 +115,13 @@ export default function HelpPage() {
             {
               question: "Koje metode plaćanja su dostupne?",
               answer: [
-                "Dostupne opcije plaćanja zavise od zemlje i načina poručivanja. Najbolje je da nas kontaktiraš pre finalne potvrde porudžbine, kako bismo ti rekli koje opcije su trenutno dostupne za tvoju lokaciju.",
+                "Plaćanje ne ide pre pregleda zahteva i preview-a. Prvo pošalješ zahtev, Posterium pregleda detalje i fotografije, šalje preview ili dodatne instrukcije, a zatim dobijaš ručne instrukcije za plaćanje, link, fakturu ili dogovor u zavisnosti od porudžbine.",
               ],
             },
             {
-              question: "Da li mogu da iskoristim kod za popust?",
+              question: "Da li je pouzeće automatski dostupno?",
               answer: [
-                "Da, ako imaš važeći kod za popust, možeš ga iskoristiti pri poručivanju. Ako nisi siguran da li je kod aktivan, pošalji nam ga i proverićemo.",
+                "Ne. Pouzeće je samo zahtev za lokalne Print + Digital porudžbine i potvrđuje se ručno. Ako adresa, zemlja ili način isporuke traže dodatnu proveru, dogovor potvrđujemo pre bilo kakvog plaćanja.",
               ],
             },
           ],
@@ -155,4 +155,3 @@ export default function HelpPage() {
     />
   );
 }
-

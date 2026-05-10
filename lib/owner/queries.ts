@@ -323,7 +323,12 @@ export async function recordOwnerEvent(input: OwnerEventInput) {
       region,
       locale,
       referrer,
-      source
+      source,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      utm_content,
+      utm_term
     ) values (
       ${input.eventName},
       ${input.route},
@@ -335,7 +340,12 @@ export async function recordOwnerEvent(input: OwnerEventInput) {
       ${normalizeTextValue(input.region ?? null)},
       ${normalizeTextValue(input.locale ?? null)},
       ${normalizeTextValue(input.referrer ?? null)},
-      ${normalizeTextValue(input.source ?? null)}
+      ${normalizeTextValue(input.source ?? null)},
+      ${normalizeTextValue(input.utmSource ?? null)},
+      ${normalizeTextValue(input.utmMedium ?? null)},
+      ${normalizeTextValue(input.utmCampaign ?? null)},
+      ${normalizeTextValue(input.utmContent ?? null)},
+      ${normalizeTextValue(input.utmTerm ?? null)}
     )
   `;
 }
@@ -503,6 +513,7 @@ async function getTopRoutes(since: Date) {
         event_name = ${"page_view"}
         or event_name = ${"product_view"}
         or event_name = ${"inquiry_view"}
+        or event_name = ${"poster_order_view"}
       )
     group by route
     order by count(*) desc, route asc
@@ -527,6 +538,8 @@ async function getTopLinks(since: Date) {
       and (
         event_name = ${"contact_click"}
         or event_name = ${"handoff_click"}
+        or event_name = ${"poster_cta_click"}
+        or event_name = ${"poster_info_link_click"}
       )
     group by href
     order by count(*) desc, href asc

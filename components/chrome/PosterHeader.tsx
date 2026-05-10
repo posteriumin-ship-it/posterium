@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { recordClientEvent } from "@/lib/analytics/client";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 
 interface NavItem {
@@ -13,9 +14,10 @@ interface NavItem {
 }
 
 const PRIMARY_NAV: readonly NavItem[] = [
-  { label: "Počni", href: POSTER_START_ROUTE },
-  { label: "Photo Guide", href: "/posteri/photo-guide" },
-  { label: "Help", href: "/posteri/help" },
+  { label: "Poruči", href: POSTER_ORDER_ROUTE },
+  { label: "Stilovi", href: "/posteri#poster-home-styles-section" },
+  { label: "Vodič", href: "/posteri/photo-guide" },
+  { label: "Pomoć", href: "/posteri/help" },
   { label: "O nama", href: "/posteri/about" },
 ];
 
@@ -28,13 +30,14 @@ const COMPRESS_AFTER_SCROLL = 96;
 
 export function PosterHeader() {
   const pathname = usePathname() ?? "";
+  const isPosterHome = pathname === "/" || pathname === "/posteri";
   const [menuOpen, setMenuOpen] = useState(false);
-  const [heroActive, setHeroActive] = useState(pathname === "/posteri");
+  const [heroActive, setHeroActive] = useState(isPosterHome);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [headerCompressed, setHeaderCompressed] = useState(false);
   const lastScrollRef = useRef(0);
   const driftRef = useRef(0);
-  const heroActiveRef = useRef(pathname === "/posteri");
+  const heroActiveRef = useRef(isPosterHome);
   const headerVisibleRef = useRef(true);
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export function PosterHeader() {
 
     const sync = () => {
       const scrollY = window.scrollY;
-      const onPosterHome = pathname === "/posteri";
+      const onPosterHome = pathname === "/" || pathname === "/posteri";
       const hero = onPosterHome
         ? document.querySelector<HTMLElement>("[data-poster-home-hero]")
         : null;
@@ -124,7 +127,7 @@ export function PosterHeader() {
       });
     };
 
-    heroActiveRef.current = pathname === "/posteri";
+    heroActiveRef.current = pathname === "/" || pathname === "/posteri";
     headerVisibleRef.current = true;
     driftRef.current = 0;
     lastScrollRef.current = window.scrollY;
@@ -156,7 +159,8 @@ export function PosterHeader() {
     };
   }, [menuOpen]);
 
-  const heroTone = pathname === "/posteri" && heroActive && !menuOpen;
+  const heroTone =
+    (pathname === "/" || pathname === "/posteri") && heroActive && !menuOpen;
 
   return (
     <>
@@ -184,16 +188,13 @@ export function PosterHeader() {
           <div className="mx-auto flex h-full max-w-[var(--container-page)] items-center gap-3 px-4 sm:gap-4 sm:px-5 lg:px-8">
             <Link
               href="/"
-              aria-label="Posterium — nazad na ulaz"
-              className="group flex min-w-0 shrink-0 items-center"
+              aria-label="Posterium — nazad na početnu"
+              className="group flex min-h-11 min-w-0 shrink-0 items-center"
             >
               <PosterBrandLockup heroTone={heroTone} />
             </Link>
 
-            <PosterDomainToggle
-              heroTone={heroTone}
-              className="hidden md:inline-flex"
-            />
+            <PosterFocusBadge heroTone={heroTone} className="hidden md:inline-flex" />
 
             <nav
               aria-label="Glavna navigacija za postere"
@@ -233,9 +234,10 @@ export function PosterHeader() {
               </HeaderIconLink>
 
               <HeaderIconLink
-                href={POSTER_START_ROUTE}
+                href={POSTER_ORDER_ROUTE}
                 label="Napravi poster"
                 tone={heroTone ? "hero" : "warm"}
+                trackingSurface="poster-header-desktop-icon:order"
               >
                 <BagIcon />
               </HeaderIconLink>
@@ -243,9 +245,10 @@ export function PosterHeader() {
 
             <div className="ml-auto flex items-center gap-2 lg:hidden">
               <HeaderIconLink
-                href={POSTER_START_ROUTE}
+                href={POSTER_ORDER_ROUTE}
                 label="Napravi poster"
                 tone={heroTone ? "hero" : "warm"}
+                trackingSurface="poster-header-mobile-icon:order"
               >
                 <BagIcon />
               </HeaderIconLink>
@@ -256,7 +259,7 @@ export function PosterHeader() {
                 aria-label={menuOpen ? "Zatvori meni" : "Otvori meni"}
                 aria-expanded={menuOpen}
                 className={cn(
-                  "inline-flex h-9 w-9 items-center justify-center rounded-[2px] border transition-colors duration-[180ms]",
+                  "inline-flex h-11 w-11 items-center justify-center rounded-[2px] border transition-colors duration-[180ms]",
                   heroTone
                     ? "border-paper-warm/10 text-paper-warm hover:bg-paper-warm/8"
                     : "border-ink-soft/10 text-ink-soft hover:bg-ink-soft/5",
@@ -277,7 +280,7 @@ export function PosterHeader() {
           aria-label="Mobilna navigacija za postere"
         >
           <div className="flex h-full w-full flex-col px-6 pb-10 pt-24">
-            <PosterDomainToggle
+            <PosterFocusBadge
               heroTone={false}
               className="mb-8 inline-flex w-fit"
             />
@@ -293,7 +296,16 @@ export function PosterHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={() => {
+                      if (item.href === POSTER_ORDER_ROUTE) {
+                        recordClientEvent({
+                          eventName: "poster_cta_click",
+                          surface: "poster-header-mobile-nav:order",
+                          href: item.href,
+                        });
+                      }
+                      setMenuOpen(false);
+                    }}
                     className={cn(
                       "font-serif py-3 text-[30px] leading-tight",
                       active ? "text-ink-deep" : "text-ink-soft",
@@ -320,9 +332,10 @@ export function PosterHeader() {
                 <SearchIcon />
               </HeaderIconLink>
               <HeaderIconLink
-                href={POSTER_START_ROUTE}
+                href={POSTER_ORDER_ROUTE}
                 label="Napravi poster"
                 tone="warm"
+                trackingSurface="poster-header-menu-icon:order"
               >
                 <BagIcon />
               </HeaderIconLink>
@@ -334,7 +347,7 @@ export function PosterHeader() {
   );
 }
 
-function PosterDomainToggle({
+function PosterFocusBadge({
   heroTone,
   className,
 }: {
@@ -342,42 +355,19 @@ function PosterDomainToggle({
   className?: string;
 }) {
   return (
-    <nav
-      aria-label="Posterium sekcije"
+    <span
+      aria-label="Posterium fokus: custom automobilski posteri"
       className={cn(
-        "items-center rounded-[3px] border p-0.5 shadow-[0_12px_28px_-24px_rgb(19_27_31_/_0.28)]",
+        "items-center rounded-[3px] border px-3 py-2 shadow-[0_12px_28px_-24px_rgb(19_27_31_/_0.28)]",
+        "font-mono text-[10px] uppercase tracking-[0.18em]",
         heroTone
-          ? "border-paper-warm/12 bg-[rgb(18_32_38_/_0.28)] backdrop-blur-sm"
-          : "border-ink-soft/10 bg-paper-cool/86 backdrop-blur-sm",
+          ? "border-paper-warm/12 bg-[rgb(18_32_38_/_0.28)] text-paper-warm/78 backdrop-blur-sm"
+          : "border-ink-soft/10 bg-paper-cool/86 text-ink-soft/62 backdrop-blur-sm",
         className,
       )}
     >
-      <Link
-        href="/posteri"
-        aria-current="page"
-        className={cn(
-          "inline-flex min-h-8 min-w-[76px] items-center justify-center rounded-[2px] px-3",
-          "caption text-[10px] tracking-[0.18em]",
-          heroTone
-            ? "bg-paper-warm text-ink-deep shadow-[0_8px_18px_-15px_rgb(255_245_234_/_0.34)]"
-            : "bg-ink-soft text-paper-warm shadow-[0_8px_18px_-15px_rgb(19_27_31_/_0.34)]",
-        )}
-      >
-        Posteri
-      </Link>
-      <Link
-        href="/modeli"
-        className={cn(
-          "inline-flex min-h-8 min-w-[76px] items-center justify-center rounded-[2px] px-3",
-          "caption text-[10px] tracking-[0.18em]",
-          heroTone
-            ? "text-paper-warm/62 hover:bg-paper-warm/8 hover:text-paper-warm"
-            : "text-ink-soft/62 hover:bg-ink-soft/5 hover:text-ink-soft",
-        )}
-      >
-        Modeli
-      </Link>
-    </nav>
+      Custom posteri
+    </span>
   );
 }
 
@@ -423,6 +413,15 @@ function HeaderNavLink({
   return (
     <Link
       href={item.href}
+      onClick={() => {
+        if (item.href === POSTER_ORDER_ROUTE) {
+          recordClientEvent({
+            eventName: "poster_cta_click",
+            surface: "poster-header-nav:order",
+            href: item.href,
+          });
+        }
+      }}
       className={cn(
         "relative py-2 font-mono text-[10px] uppercase tracking-[0.16em] xl:text-[11px]",
         "transition-colors duration-[120ms]",
@@ -454,18 +453,29 @@ function HeaderIconLink({
   label,
   tone,
   children,
+  trackingSurface,
 }: {
   href: string;
   label: string;
   tone: "warm" | "hero";
   children: ReactNode;
+  trackingSurface?: string;
 }) {
   return (
     <Link
       href={href}
       aria-label={label}
+      onClick={() => {
+        if (trackingSurface) {
+          recordClientEvent({
+            eventName: "poster_cta_click",
+            surface: trackingSurface,
+            href,
+          });
+        }
+      }}
       className={cn(
-        "inline-flex h-8 w-8 items-center justify-center rounded-[2px] border transition-colors duration-[180ms]",
+        "inline-flex h-11 w-11 items-center justify-center rounded-[2px] border transition-colors duration-[180ms] lg:h-9 lg:w-9",
         tone === "hero" &&
           "border-paper-warm/10 text-paper-warm/78 hover:bg-paper-warm/8 hover:text-paper-warm",
         tone === "warm" &&

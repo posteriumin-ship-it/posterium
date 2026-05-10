@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 
 const BAD_EXAMPLES = [
@@ -84,7 +86,7 @@ export function PhotoGuidePage() {
         <div className="mx-auto max-w-[var(--container-page)] px-6 py-16 md:px-10 md:py-20">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_360px] lg:gap-12">
             <div className="max-w-[760px]">
-              <p className="caption text-accent">Posterium · Photo Guide</p>
+              <p className="caption text-accent">Posterium · Vodič za fotografije</p>
               <h1 className="display font-serif mt-5 text-[clamp(40px,6vw,82px)] text-ink-soft">
                 Tvoj automobil. Tvoj stil. Tvoj poster.
               </h1>
@@ -94,8 +96,12 @@ export function PhotoGuidePage() {
                 precizan i vizuelno jak.
               </p>
               <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-                <ActionLink href="/get-started" label="Idi na start" variant="primary" />
-                <ActionLink href="/posteri/help" label="Otvori help" variant="secondary" />
+                <ActionLink
+                  href={POSTER_ORDER_ROUTE}
+                  label="Započni porudžbinu"
+                  variant="primary"
+                />
+                <ActionLink href="/posteri/help" label="Otvori pomoć" variant="secondary" />
               </div>
             </div>
 
@@ -248,7 +254,7 @@ export function PhotoGuidePage() {
         <div className="mx-auto max-w-[var(--container-page)] px-6 py-16 md:px-10 md:py-20">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div className="max-w-[680px]">
-              <p className="caption text-accent-soft">Posterium · Photo Guide</p>
+              <p className="caption text-accent-soft">Posterium · Vodič za fotografije</p>
               <h2 className="display font-serif mt-4 text-[clamp(34px,5vw,62px)] text-paper-warm">
                 Spreman si da kreneš.
               </h2>
@@ -258,8 +264,12 @@ export function PhotoGuidePage() {
               </p>
             </div>
             <div className="flex flex-col gap-4 sm:flex-row">
-              <ActionLink href="/get-started" label="Idi na start" variant="darkPrimary" />
-              <ActionLink href="/posteri/help" label="Otvori help" variant="darkSecondary" />
+              <ActionLink
+                href={POSTER_ORDER_ROUTE}
+                label="Započni porudžbinu"
+                variant="darkPrimary"
+              />
+              <ActionLink href="/posteri/help" label="Otvori pomoć" variant="darkSecondary" />
             </div>
           </div>
         </div>
@@ -301,10 +311,29 @@ function ActionLink({
     );
   }
 
-  return (
-    <Link href={href} className={className}>
+  const content = (
+    <>
       {label}
       <span aria-hidden="true" className="ml-2 text-[13px] leading-none">→</span>
+    </>
+  );
+
+  if (href === POSTER_ORDER_ROUTE) {
+    return (
+      <TrackedLink
+        href={href}
+        eventName="poster_cta_click"
+        surface={`poster-photo-guide:${variant}:start`}
+        className={className}
+      >
+        {content}
+      </TrackedLink>
+    );
+  }
+
+  return (
+    <Link href={href} className={className}>
+      {content}
     </Link>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 
 const STRIP_ITEMS = [
@@ -35,8 +36,10 @@ export function QuickStartStrip() {
           </div>
 
           <div className="flex flex-col gap-4 sm:flex-row">
-            <Link
-              href={POSTER_START_ROUTE}
+            <TrackedLink
+              href={POSTER_ORDER_ROUTE}
+              eventName="poster_cta_click"
+              surface="poster-quick-start:start"
               className={cn(
                 "inline-flex min-h-12 items-center justify-center rounded-full px-5",
                 "bg-ink-soft text-paper-warm",
@@ -49,7 +52,7 @@ export function QuickStartStrip() {
               <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
                 →
               </span>
-            </Link>
+            </TrackedLink>
 
             <Link
               href="/posteri/photo-guide"

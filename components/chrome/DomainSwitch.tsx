@@ -8,7 +8,6 @@ type DomainSwitchDomain = "posteri" | "modeli";
 
 const DOMAIN_ITEMS = [
   { label: "Posteri", href: "/posteri", domain: "posteri" },
-  { label: "Modeli", href: "/modeli", domain: "modeli" },
 ] as const;
 
 export function DomainSwitch({

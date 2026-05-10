@@ -273,7 +273,7 @@ export function PosterHomeFloatingNav() {
         aria-label="Vrati na vrh stranice"
         onClick={scrollToTop}
         className={cn(
-          "fixed bottom-5 right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-ink-soft/12 bg-ink-soft text-paper-warm shadow-[0_22px_40px_-22px_rgb(38_70_83_/_0.42)] transition-[opacity,transform,background-color] duration-[220ms] md:hidden",
+          "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-ink-soft/12 bg-ink-soft text-paper-warm shadow-[0_22px_40px_-22px_rgb(38_70_83_/_0.42)] transition-[opacity,transform,background-color] duration-[220ms] md:hidden",
           "[transition-timing-function:var(--ease-expo)] hover:bg-ink-deep",
           showScrollTop
             ? "translate-y-0 opacity-100"

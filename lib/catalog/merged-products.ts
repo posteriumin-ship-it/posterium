@@ -46,6 +46,36 @@ export interface MergedCatalogProductsResult {
   diagnostics: readonly MergedCatalogDiagnostic[];
 }
 
+export type MergedCatalogOverlayDecisionKind =
+  | "included"
+  | "skipped"
+  | "ignored";
+
+export interface MergedCatalogOverlayDecision {
+  overlayId: string;
+  sourceDraftId: string;
+  title: string | null;
+  slug: string | null;
+  category: ModelCategorySlug | null;
+  productFamily: string | null;
+  publicStatus: PublishedModelProductRecord["publicStatus"];
+  decision: MergedCatalogOverlayDecisionKind;
+  reason: string;
+  diagnosticCode: MergedCatalogDiagnosticCode | null;
+}
+
+export interface MergedCatalogDiagnosticsReport
+  extends MergedCatalogProductsResult {
+  fileBackedProductCount: number;
+  activeOverlayIncludedCount: number;
+  draftOverlayIgnoredCount: number;
+  archivedOverlayIgnoredCount: number;
+  mergedProductCount: number;
+  skippedSlugCollisionCount: number;
+  overlayQueryFailed: boolean;
+  overlayDecisions: readonly MergedCatalogOverlayDecision[];
+}
+
 const SUPPORTED_CURRENCIES = ["RSD", "EUR", "USD"] as const;
 
 function normalizeSlug(value: string | string[] | null | undefined) {
@@ -345,11 +375,11 @@ function adaptOverlayToCatalogProduct(
   return { product, diagnostic: null };
 }
 
-async function getActiveOverlayRecordsWithDiagnostics() {
+async function getOverlayRecordsWithDiagnostics() {
   try {
     const overlays = await getPublishedModelProducts();
     return {
-      overlays: overlays.filter((overlay) => overlay.publicStatus === "active"),
+      overlays,
       diagnostics: [] as MergedCatalogDiagnostic[],
     };
   } catch (error) {
@@ -372,7 +402,19 @@ async function getActiveOverlayRecordsWithDiagnostics() {
   }
 }
 
-export async function getMergedCatalogProductsWithDiagnostics(): Promise<MergedCatalogProductsResult> {
+function getIgnoredOverlayReason(overlay: PublishedModelProductRecord) {
+  if (overlay.publicStatus === "draft_overlay") {
+    return "Ignored because draft_overlay records are not eligible for merged public reads.";
+  }
+
+  if (overlay.publicStatus === "archived") {
+    return "Ignored because archived records are hidden from future public merge.";
+  }
+
+  return null;
+}
+
+export async function getMergedCatalogDiagnosticsReport(): Promise<MergedCatalogDiagnosticsReport> {
   const fileBackedProducts = [...getAllCatalogProducts()];
   const diagnostics: MergedCatalogDiagnostic[] = [];
   const seenKeys = new Set(
@@ -381,14 +423,44 @@ export async function getMergedCatalogProductsWithDiagnostics(): Promise<MergedC
     ),
   );
 
-  const overlayResult = await getActiveOverlayRecordsWithDiagnostics();
+  const overlayResult = await getOverlayRecordsWithDiagnostics();
   diagnostics.push(...overlayResult.diagnostics);
 
   const overlayProducts: CatalogProduct[] = [];
+  const overlayDecisions: MergedCatalogOverlayDecision[] = [];
   for (const overlay of overlayResult.overlays) {
+    const ignoredReason = getIgnoredOverlayReason(overlay);
+    if (ignoredReason) {
+      overlayDecisions.push({
+        overlayId: overlay.id,
+        sourceDraftId: overlay.sourceDraftId,
+        title: text(overlay.title),
+        slug: text(overlay.slug),
+        category: getCategory(overlay.category),
+        productFamily: text(overlay.productFamily),
+        publicStatus: overlay.publicStatus,
+        decision: "ignored",
+        reason: ignoredReason,
+        diagnosticCode: null,
+      });
+      continue;
+    }
+
     const adapted = adaptOverlayToCatalogProduct(overlay);
     if (adapted.diagnostic) {
       diagnostics.push(adapted.diagnostic);
+      overlayDecisions.push({
+        overlayId: overlay.id,
+        sourceDraftId: overlay.sourceDraftId,
+        title: text(overlay.title),
+        slug: text(overlay.slug),
+        category: getCategory(overlay.category),
+        productFamily: text(overlay.productFamily),
+        publicStatus: overlay.publicStatus,
+        decision: "skipped",
+        reason: adapted.diagnostic.message,
+        diagnosticCode: adapted.diagnostic.code,
+      });
       continue;
     }
 
@@ -408,16 +480,69 @@ export async function getMergedCatalogProductsWithDiagnostics(): Promise<MergedC
         message:
           "Overlay slug collides with an existing catalog product in the same category. File-backed product wins.",
       });
+      overlayDecisions.push({
+        overlayId: overlay.id,
+        sourceDraftId: overlay.sourceDraftId,
+        title: text(overlay.title),
+        slug: adapted.product.slug,
+        category: adapted.product.source.legacyCategory,
+        productFamily: adapted.product.productFamily,
+        publicStatus: overlay.publicStatus,
+        decision: "skipped",
+        reason:
+          "Overlay slug collides with an existing catalog product in the same category. File-backed product wins.",
+        diagnosticCode: "overlay_slug_collision",
+      });
       continue;
     }
 
     seenKeys.add(key);
     overlayProducts.push(adapted.product);
+    overlayDecisions.push({
+      overlayId: overlay.id,
+      sourceDraftId: overlay.sourceDraftId,
+      title: adapted.product.title,
+      slug: adapted.product.slug,
+      category: adapted.product.source.legacyCategory,
+      productFamily: adapted.product.productFamily,
+      publicStatus: overlay.publicStatus,
+      decision: "included",
+      reason: "Active overlay would be included by the merged catalog helper.",
+      diagnosticCode: null,
+    });
   }
 
+  const products = [...fileBackedProducts, ...overlayProducts];
+
   return {
-    products: [...fileBackedProducts, ...overlayProducts],
+    products,
     diagnostics,
+    fileBackedProductCount: fileBackedProducts.length,
+    activeOverlayIncludedCount: overlayDecisions.filter(
+      (decision) => decision.decision === "included",
+    ).length,
+    draftOverlayIgnoredCount: overlayDecisions.filter(
+      (decision) => decision.publicStatus === "draft_overlay",
+    ).length,
+    archivedOverlayIgnoredCount: overlayDecisions.filter(
+      (decision) => decision.publicStatus === "archived",
+    ).length,
+    mergedProductCount: products.length,
+    skippedSlugCollisionCount: diagnostics.filter(
+      (diagnostic) => diagnostic.code === "overlay_slug_collision",
+    ).length,
+    overlayQueryFailed: diagnostics.some(
+      (diagnostic) => diagnostic.code === "overlay_query_failed",
+    ),
+    overlayDecisions,
+  };
+}
+
+export async function getMergedCatalogProductsWithDiagnostics(): Promise<MergedCatalogProductsResult> {
+  const result = await getMergedCatalogDiagnosticsReport();
+  return {
+    products: result.products,
+    diagnostics: result.diagnostics,
   };
 }
 

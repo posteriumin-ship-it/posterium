@@ -43,6 +43,14 @@ export type PosterSizeValue =
   | "50x75"
   | "60x90";
 export type PosterCurrencyCode = "RSD" | "USD";
+export type PosterOrderRegionValue = "outside_ex_yu" | "ex_yu";
+export type PosterOfferTypeValue = "digital" | "print_ex_yu";
+export type PosterDigitalTierValue = "standard" | "plus" | "premium";
+export type PosterPrintOptionValue =
+  | "rolled-40x60"
+  | "shallow-frame-40x60"
+  | "deep-frame-40x60"
+  | "large-format-request";
 
 export interface PosterMoney {
   amount: number;
@@ -96,6 +104,29 @@ export interface PosterDesignChoice {
   href: string;
   buttonLabel: string;
   variant?: "custom";
+}
+
+export interface PosterDigitalTierOption {
+  value: PosterDigitalTierValue;
+  label: string;
+  shortLabel: string;
+  price: PosterMoney;
+  features: readonly string[];
+}
+
+export interface PosterPrintOption {
+  value: PosterPrintOptionValue;
+  label: string;
+  note: string;
+  price: PosterMoney | null;
+  material: PosterMaterialValue | null;
+  size: PosterSizeValue | null;
+}
+
+export interface PosterCountryOption {
+  value: string;
+  label: string;
+  status: "available" | "manual_review";
 }
 
 const DEFAULT_PRODUCT_TYPES = [
@@ -174,6 +205,103 @@ export const POSTER_DIGITAL_PRICES = {
     currency: "USD",
   },
 } as const satisfies Record<PosterDigitalMarketValue, PosterMoney>;
+
+export const POSTER_DIGITAL_TIER_OPTIONS = [
+  {
+    value: "standard",
+    label: "Standard Digital",
+    shortLabel: "Standard",
+    price: { amount: 29, currency: "USD" },
+    features: [
+      "1 custom poster design",
+      "1 print-ready PDF",
+      "1 size version",
+      "1 free minor revision",
+    ],
+  },
+  {
+    value: "plus",
+    label: "Plus Digital / Print-ready Kit",
+    shortLabel: "Plus",
+    price: { amount: 49, currency: "USD" },
+    features: [
+      "Everything in Standard",
+      "PDF + PNG",
+      "3 size versions",
+      "Basic print guide",
+      "Social media version",
+      "2 free minor revisions",
+    ],
+  },
+  {
+    value: "premium",
+    label: "Premium Digital",
+    shortLabel: "Premium",
+    price: { amount: 89, currency: "USD" },
+    features: [
+      "Everything in Plus",
+      "PDF + PNG + TIFF",
+      "Multiple size versions",
+      "Advanced print kit",
+      "2 style directions",
+      "Priority preview",
+      "3 revisions",
+    ],
+  },
+] as const satisfies readonly PosterDigitalTierOption[];
+
+export const POSTER_EX_YU_COUNTRY_OPTIONS = [
+  { value: "serbia", label: "Serbia", status: "available" },
+  {
+    value: "bosnia-and-herzegovina",
+    label: "Bosnia and Herzegovina",
+    status: "available",
+  },
+  { value: "croatia", label: "Croatia", status: "available" },
+  { value: "montenegro", label: "Montenegro", status: "available" },
+  { value: "slovenia", label: "Slovenia", status: "available" },
+  {
+    value: "north-macedonia",
+    label: "North Macedonia",
+    status: "available",
+  },
+  { value: "kosovo", label: "Kosovo (manual review)", status: "manual_review" },
+] as const satisfies readonly PosterCountryOption[];
+
+export const POSTER_EX_YU_PRINT_OPTIONS = [
+  {
+    value: "rolled-40x60",
+    label: "Rolled poster 40x60",
+    note: "Rolled/vinyl poster without frame.",
+    price: { amount: 4740, currency: "RSD" },
+    material: "vinyl",
+    size: "40x60",
+  },
+  {
+    value: "shallow-frame-40x60",
+    label: "Shallow frame 40x60",
+    note: "Framed 40x60 poster with a clean, ready-to-hang finish.",
+    price: { amount: 4990, currency: "RSD" },
+    material: "shallow-frame",
+    size: "40x60",
+  },
+  {
+    value: "deep-frame-40x60",
+    label: "Deep frame 40x60",
+    note: "Premium framed option.",
+    price: { amount: 6910, currency: "RSD" },
+    material: "deep-frame",
+    size: "40x60",
+  },
+  {
+    value: "large-format-request",
+    label: "Large format",
+    note: "60x90 and larger formats are quoted after production cost review.",
+    price: null,
+    material: null,
+    size: null,
+  },
+] as const satisfies readonly PosterPrintOption[];
 
 export const POSTER_PHYSICAL_PRICE_MATRIX = {
   vinyl: {
@@ -540,8 +668,19 @@ export function getPosterDesignChoice(
   );
 }
 
-export function buildPosterOrderHref(slug: PosterDesignSlug) {
+export function buildPosterOrderHref(
+  slug: PosterDesignSlug,
+  extraParams?: Record<string, string | number | null | undefined>,
+) {
   const params = new URLSearchParams({ design: slug });
+
+  if (extraParams) {
+    Object.entries(extraParams).forEach(([key, value]) => {
+      if (value === null || value === undefined || value === "") return;
+      params.set(key, String(value));
+    });
+  }
+
   return `${POSTER_ORDER_ROUTE}?${params.toString()}`;
 }
 

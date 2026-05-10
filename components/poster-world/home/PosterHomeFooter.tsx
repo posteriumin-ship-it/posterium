@@ -30,7 +30,7 @@ export function PosterHomeFooter() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="font-serif text-[16px] leading-[1.4] text-paper-warm/78 transition-colors duration-[120ms] hover:text-paper-warm md:text-[17px]"
+                      className="flex min-h-11 items-center font-serif text-[16px] leading-[1.4] text-paper-warm/78 transition-colors duration-[120ms] hover:text-paper-warm md:min-h-8 md:text-[17px]"
                     >
                       {link.label}
                     </Link>

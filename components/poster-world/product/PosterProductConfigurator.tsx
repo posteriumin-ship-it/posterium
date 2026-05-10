@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useRef,
@@ -23,6 +24,7 @@ import type {
 import {
   POSTER_DIGITAL_PRICES,
   POSTER_PHYSICAL_PRICE_MATRIX,
+  buildPosterOrderHref,
 } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 import { StickyQuickAdd } from "./StickyQuickAdd";
@@ -64,6 +66,7 @@ export function PosterProductConfigurator({
 }: {
   product: PosterProductConfig;
 }) {
+  const router = useRouter();
   const visibleProductTypes = getVisibleOptions(product.productTypes);
   const visibleMaterialOptions = getVisibleOptions(product.materialOptions);
   const visibleSizeOptions = getVisibleOptions(product.sizeOptions);
@@ -92,7 +95,7 @@ export function PosterProductConfigurator({
   const [carModel, setCarModel] = useState("");
   const [details, setDetails] = useState("");
   const [selectedFiles, setSelectedFiles] = useState<UploadPreview[]>([]);
-  const [status, setStatus] = useState<"idle" | "added">("idle");
+  const [status, setStatus] = useState<"idle" | "opening">("idle");
 
   const isPhysical = productType === PHYSICAL_PRODUCT_VALUE;
   const computedPrice = getComputedPrice({
@@ -143,18 +146,25 @@ export function PosterProductConfigurator({
     };
   }, []);
 
-  function triggerAddToCartFeedback() {
+  function continueToOrder() {
     if (!canAdd) return;
 
-    setStatus("added");
-    window.setTimeout(() => {
-      setStatus("idle");
-    }, 2000);
+    setStatus("opening");
+    router.push(
+      buildPosterOrderHref(product.designSlug, {
+        type: productType,
+        material: frameType,
+        size,
+        qty: quantity,
+        carModel: carModel.trim(),
+        details: details.trim(),
+      }),
+    );
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    triggerAddToCartFeedback();
+    continueToOrder();
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -374,7 +384,7 @@ export function PosterProductConfigurator({
         quantity={quantity}
         canAdd={canAdd}
         status={status}
-        onAdd={triggerAddToCartFeedback}
+        onAdd={continueToOrder}
         onDecrease={() => handleQuantityChange(quantity - 1)}
         onIncrease={() => handleQuantityChange(quantity + 1)}
         thumbnailSrc={product.image.src}
@@ -735,7 +745,7 @@ function SummaryBar({
   unitPrice: PosterMoney;
   breakdownRows: readonly { label: string; value?: string }[];
   canAdd: boolean;
-  status: "idle" | "added";
+  status: "idle" | "opening";
   validationHint: string;
   onQuantityChange: (quantity: number) => void;
 }) {
@@ -785,20 +795,20 @@ function SummaryBar({
             "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full",
             "font-mono text-[11px] uppercase tracking-[0.2em]",
             "transition-all duration-[280ms] [transition-timing-function:var(--ease-expo)]",
-            status === "added"
+            status === "opening"
               ? "bg-accent text-paper-warm"
               : "bg-ink-soft text-paper-warm hover:bg-accent hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_rgb(231_111_81_/_0.5)]",
             "disabled:cursor-not-allowed disabled:opacity-35 disabled:translate-y-0 disabled:shadow-none",
           )}
         >
-          {status === "added" ? (
+          {status === "opening" ? (
             <>
               <SuccessIcon />
-              Dodato u korpu
+              Otvaram porudžbinu
             </>
           ) : (
             <>
-              Dodaj u korpu
+              Nastavi na porudžbinu
               <span aria-hidden="true">→</span>
             </>
           )}

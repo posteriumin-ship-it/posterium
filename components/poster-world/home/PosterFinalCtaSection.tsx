@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 import { PosterFrame } from "../poster/PosterFrame";
 
@@ -20,21 +21,23 @@ export function PosterFinalCtaSection() {
             <p className="caption text-accent-soft">Završni korak</p>
             <h2
               id="poster-final-cta"
-              className="poster-home-display-caps mt-4 font-display text-[clamp(34px,10vw,64px)] uppercase md:text-[clamp(42px,5vw,82px)]"
+              className="poster-home-display-caps mt-4 max-w-full font-display text-[30px] uppercase min-[390px]:text-[32px] min-[430px]:text-[34px] md:text-[clamp(42px,5vw,82px)]"
             >
               Ako auto već vidiš na zidu,
               <br />
               ne ostavljaj ga u skici.
             </h2>
             <p className="mt-5 max-w-[44rem] font-serif text-[16px] leading-[1.6] text-paper-warm/74 md:text-[18px]">
-              Sledeći korak je i dalje pošten i jednostavan: stil, fotografija
-              ili model auta, pa ručni Posterium tok dalje. Bez lažnog
-              konfiguratora i bez slepe ulice.
+              Sledeći korak je jednostavan: stil, fotografija ili tačan model
+              auta, podaci za isporuku i način plaćanja. Porudžbina ostaje
+              jasna od prvog klika do pregleda dizajna.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row md:mt-10 md:gap-4">
-              <Link
-                href={POSTER_START_ROUTE}
+              <TrackedLink
+                href={POSTER_ORDER_ROUTE}
+                eventName="poster_cta_click"
+                surface="poster-home-final:start"
                 className={cn(
                   "inline-flex min-h-12 items-center justify-center rounded-full px-6",
                   "bg-accent text-paper-warm",
@@ -43,11 +46,11 @@ export function PosterFinalCtaSection() {
                   "[transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-accent-soft",
                 )}
               >
-                Napravi poster
+                Započni porudžbinu
                 <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
                   →
                 </span>
-              </Link>
+              </TrackedLink>
               <Link
                 href="/posteri/help"
                 className={cn(
@@ -66,8 +69,8 @@ export function PosterFinalCtaSection() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-[min(100%,320px)] md:w-[min(100%,360px)]">
-            <div className="absolute -inset-6 rounded-[40px] bg-[radial-gradient(circle_at_50%_35%,rgb(231_111_81_/_0.2),transparent_58%)]" />
+          <div className="relative mx-auto w-[min(92%,300px)] md:w-[min(100%,360px)]">
+            <div className="absolute -inset-3 rounded-[40px] bg-[radial-gradient(circle_at_50%_35%,rgb(231_111_81_/_0.2),transparent_58%)] md:-inset-6" />
             <PosterFrame
               phase="final"
               className="relative w-full rounded-[16px] rotate-[4deg] shadow-[0_40px_80px_-42px_rgb(0_0_0_/_0.86)]"

@@ -33,10 +33,9 @@ export function SupportContactPage() {
                   Kontaktiraj nas.
                 </h1>
                 <p className="mt-8 max-w-[64ch] font-serif text-[18px] leading-[1.62] text-ink-soft/80">
-                  Ako odgovor nije na strani, ovde biraš najkraći kontakt put.
-                  Live sajt već ima formu, email, Instagram i telefon, ali ovaj
-                  sloj prvo razdvaja razlog javljanja da bi poruka odmah imala
-                  pravi Posterium kontekst.
+                  Ako imaš pitanje pre porudžbine, ovde biraš najkraći kontakt
+                  put. Razdvajamo poster, porudžbinu i opšta pitanja da bi
+                  odgovor odmah krenuo u pravom smeru.
                 </p>
 
                 <div className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -63,10 +62,9 @@ export function SupportContactPage() {
               <aside className="self-start rounded-[3px] border border-ink-soft/10 bg-paper-cool p-7 shadow-[0_16px_40px_-28px_rgb(38_70_83_/_0.2)] md:p-8">
                 <p className="caption text-accent">Pre nego što pošalješ poruku</p>
                 <p className="mt-5 font-serif text-[16px] leading-[1.62] text-ink-soft/78">
-                  Live `contact-information` policy kaže jednu važnu stvar:
-                  email ima prioritet. Ova strana zato ne glumi helpdesk sistem,
-                  nego ti kaže šta da pošalješ i kojim kanalom to ima najviše
-                  smisla.
+                  Najbrže pomaže poruka koja odmah ima osnovni kontekst:
+                  automobil, željeni poster, fotografiju ako je imaš i pitanje
+                  koje želiš da razjasnimo.
                 </p>
 
                 <dl className="mt-8 space-y-5">
@@ -93,11 +91,11 @@ export function SupportContactPage() {
           <div className="mx-auto max-w-[var(--container-page)] px-6 py-14 md:px-10 md:py-18">
             <SectionHeader
               eyebrow="Zašto nam se javljaš?"
-              title="Poster, modeli ili opšte pitanje?"
-              body="Kontakt ostaje jasan tek kada najpre razdvojimo razlog javljanja. Poster i modeli ne traže isti uvod, niti istu vrstu sledećeg koraka."
+              title="Poster, porudžbina ili opšte pitanje?"
+              body="Kontakt ostaje jasan tek kada najpre razdvojimo razlog javljanja. Izbor stila, plaćanje i opšti zahtevi ne traže isti uvod niti istu vrstu sledećeg koraka."
             />
 
-            <div className="mt-10 grid gap-6 xl:grid-cols-3">
+            <div className="mt-10 grid min-w-0 gap-6 xl:grid-cols-3">
               {CONTACT_INTENTS.map((intent) => (
                 <IntentCard key={intent.id} intent={intent} />
               ))}
@@ -110,10 +108,10 @@ export function SupportContactPage() {
             <SectionHeader
               eyebrow="Najbolji kanal i šta da pošalješ"
               title="Najviše pomaže kada poruka ne kreće iz praznine."
-              body="Email, forma i Instagram već postoje na live sajtu. Ova strana samo dodaje ono što je tamo neizgovoreno: koji kanal je bolji za šta i šta treba da stoji u prvoj poruci."
+              body="Izaberi kanal prema tome koliko detalja šalješ. Za poster brief najviše pomažu tačan model automobila, stil, fotografije i konkretno pitanje."
             />
 
-            <div className="mt-10 grid gap-6 xl:grid-cols-3">
+            <div className="mt-10 grid min-w-0 gap-6 xl:grid-cols-3">
               {CONTACT_CHANNELS.map((channel) => (
                 <ChannelCard key={channel.title} channel={channel} />
               ))}
@@ -127,18 +125,18 @@ export function SupportContactPage() {
               <div className="max-w-[720px]">
                 <p className="caption text-paper-warm/48">Kada možeš da očekuješ odgovor</p>
                 <h2 className="font-serif display mt-4 text-[clamp(34px,5vw,62px)] text-paper-warm">
-                  Ručno, kroz pravi kanal, bez lažne instant potvrde.
+                  Ručno, kroz pravi kanal, sa jasnim sledećim korakom.
                 </h2>
                 <div className="mt-6 space-y-4 font-serif text-[17px] leading-[1.62] text-paper-warm/76">
                   <p>
-                    Posterium ton na live sajtu nije service desk ni automatizovan
-                    support portal. Prvo ide ljudski pregled poruke, pa tek onda
-                    povratak sa sledećim realnim korakom.
+                    Prvo pregledamo poruku i kontekst porudžbine, pa se
+                    vraćamo sa odgovorom koji vodi ka dizajnu, plaćanju,
+                    fotografiji ili isporuci.
                   </p>
                   <p>
-                    Zato kontakt sloj ovde ne obećava više nego što stvarno postoji:
-                    jasno pitanje, pravi kanal i odgovor koji vodi nazad na start,
-                    inquiry ili sledeću konkretnu proveru.
+                    Najbrži odgovor dobijaš kada odmah pošalješ tačan model
+                    automobila, željeni stil i pitanje koje treba rešiti pre
+                    sledećeg koraka.
                   </p>
                 </div>
               </div>
@@ -187,7 +185,7 @@ function IntentCard({ intent }: { intent: ContactIntent }) {
   return (
     <article
       id={intent.id}
-      className="scroll-mt-28 rounded-[3px] border border-ink-soft/10 bg-paper-warm p-7 shadow-[0_14px_36px_-30px_rgb(38_70_83_/_0.2)]"
+      className="min-w-0 scroll-mt-28 rounded-[3px] border border-ink-soft/10 bg-paper-warm p-7 shadow-[0_14px_36px_-30px_rgb(38_70_83_/_0.2)]"
     >
       <p className="caption text-accent">{intent.eyebrow}</p>
       <h3 className="mt-4 font-serif text-[30px] leading-[1.1] text-ink-soft">
@@ -233,11 +231,11 @@ function IntentCard({ intent }: { intent: ContactIntent }) {
 
 function ChannelCard({ channel }: { channel: ContactChannel }) {
   return (
-    <article className="rounded-[3px] border border-ink-soft/10 bg-paper-cool p-7">
+    <article className="min-w-0 rounded-[3px] border border-ink-soft/10 bg-paper-cool p-7">
       <p className="font-serif text-[30px] leading-[1.1] text-ink-soft">
         {channel.title}
       </p>
-      <p className="mt-4 font-serif text-[15px] leading-[1.58] text-ink-soft/74">
+      <p className="mt-4 break-words font-serif text-[15px] leading-[1.58] text-ink-soft/74">
         {channel.body}
       </p>
 
@@ -265,7 +263,7 @@ function MetaRow({
       <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft/45">
         {label}
       </p>
-      <p className="mt-2 font-serif text-[16px] leading-[1.56] text-ink-soft/76">
+      <p className="mt-2 break-words font-serif text-[16px] leading-[1.56] text-ink-soft/76">
         {value}
       </p>
     </div>
@@ -280,7 +278,7 @@ function ActionLink({
   variant: "primary" | "secondary" | "darkPrimary" | "darkSecondary";
 }) {
   const className = cn(
-    "inline-flex min-h-11 items-center justify-center rounded-full px-5",
+    "inline-flex min-h-11 max-w-full items-center justify-center rounded-full px-5 text-center",
     "caption text-[12px] tracking-[0.22em]",
     "transition-[transform,background-color,color,border-color] duration-[var(--duration-short)]",
     "[transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5",
@@ -306,8 +304,10 @@ function ActionLink({
         rel={openInNewTab ? "noreferrer" : undefined}
         className={className}
       >
-        {action.label}
-        <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
+        <span className={cn("min-w-0", action.href.startsWith("mailto:") && "break-all")}>
+          {action.label}
+        </span>
+        <span aria-hidden="true" className="ml-2 shrink-0 text-[13px] leading-none">
           ↗
         </span>
       </TrackedAnchor>
@@ -321,8 +321,8 @@ function ActionLink({
       surface={`contact-action:${variant}`}
       className={className}
     >
-      {action.label}
-      <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
+      <span className="min-w-0">{action.label}</span>
+      <span aria-hidden="true" className="ml-2 shrink-0 text-[13px] leading-none">
         →
       </span>
     </TrackedLink>

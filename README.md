@@ -2,6 +2,8 @@
 
 Premium editorial website for Posterium — custom automotive posters and scale model car collector pieces.
 
+Current positioning note: Posterium public site is now focused on custom automotive posters. Model car catalog code is legacy/internal and should not be public-facing unless explicitly reactivated.
+
 Built with Next.js 15 App Router, React 19, TypeScript, and Tailwind CSS v4.
 
 ---

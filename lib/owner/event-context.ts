@@ -3,6 +3,11 @@ function normalizeTextValue(value: string | null | undefined) {
   return trimmed ? trimmed : null;
 }
 
+function normalizeAttributionValue(value: string | null | undefined) {
+  const normalized = value?.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+  return normalized ? normalized.slice(0, 160) : null;
+}
+
 function getHeaderValue(headers: Headers, names: string[]) {
   for (const name of names) {
     const value = normalizeTextValue(headers.get(name));
@@ -100,6 +105,11 @@ function classifySource(referrer: string | null, requestOrigin: string | null) {
 export function buildOwnerEventContext(input: {
   headers: Headers;
   referrer?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
+  utmTerm?: string | null;
 }) {
   const requestOrigin = getRequestOrigin(input.headers);
   const referrer = normalizeTextValue(input.referrer);
@@ -115,5 +125,10 @@ export function buildOwnerEventContext(input: {
     locale: getPreferredLocale(input.headers.get("accept-language")),
     referrer,
     source: classifySource(referrer, requestOrigin),
+    utmSource: normalizeAttributionValue(input.utmSource),
+    utmMedium: normalizeAttributionValue(input.utmMedium),
+    utmCampaign: normalizeAttributionValue(input.utmCampaign),
+    utmContent: normalizeAttributionValue(input.utmContent),
+    utmTerm: normalizeAttributionValue(input.utmTerm),
   };
 }

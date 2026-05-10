@@ -2,6 +2,8 @@
 
 ## Project context
 
+Current positioning note: Posterium public site is now focused on custom automotive posters. Model car catalog code is legacy/internal and should not be public-facing unless explicitly reactivated.
+
 Posterium is an ecommerce platform for:
 - custom automotive posters
 - diecast metal car models

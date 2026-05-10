@@ -100,7 +100,7 @@ export function PosterHelpPage({ hero, groups, contact }: PosterHelpPageProps) {
             </Link>
             <a
               href={contact.emailHref}
-              className="font-sans text-[15px] text-ink-soft/70 underline underline-offset-4 transition-colors duration-[120ms] hover:text-ink-soft"
+              className="inline-flex min-h-11 items-center font-sans text-[15px] text-ink-soft/70 underline underline-offset-4 transition-colors duration-[120ms] hover:text-ink-soft"
             >
               {contact.email}
             </a>

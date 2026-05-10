@@ -6,7 +6,20 @@ export type OwnerEventName =
   | "inquiry_view"
   | "inquiry_submit"
   | "handoff_click"
-  | "contact_click";
+  | "contact_click"
+  | "poster_cta_click"
+  | "poster_order_view"
+  | "poster_form_start"
+  | "poster_region_select"
+  | "poster_offer_select"
+  | "poster_digital_tier_select"
+  | "poster_print_option_select"
+  | "poster_payment_preference_select"
+  | "poster_photo_info_added"
+  | "poster_request_submit_attempt"
+  | "poster_request_submit_success"
+  | "poster_request_submit_error"
+  | "poster_info_link_click";
 
 export interface ModelInquiryRecord {
   id: string;
@@ -59,6 +72,11 @@ export interface OwnerEventRecord {
   locale: string | null;
   referrer: string | null;
   source: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  utmContent: string | null;
+  utmTerm: string | null;
   occurredAt: string;
 }
 
@@ -74,6 +92,11 @@ export interface OwnerEventInput {
   locale?: string | null;
   referrer?: string | null;
   source?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
+  utmTerm?: string | null;
 }
 
 export interface ModelInquiryCreateInput {

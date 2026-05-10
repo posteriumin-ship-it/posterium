@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 
 const PROCESS_STEPS = [
   "Kažeš nam koji automobil želiš.",
@@ -151,15 +151,17 @@ export function PosterAboutPage() {
               </p>
             </div>
             <div className="mt-10">
-              <Link
-                href={POSTER_START_ROUTE}
+              <TrackedLink
+                href={POSTER_ORDER_ROUTE}
+                eventName="poster_cta_click"
+                surface="poster-about:start"
                 className="inline-flex min-h-11 items-center justify-center rounded-full bg-paper-warm px-7 caption text-[12px] tracking-[0.22em] text-ink-soft transition-[transform,background-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-paper-cool"
               >
                 Kreiraj svoj poster
                 <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
                   →
                 </span>
-              </Link>
+              </TrackedLink>
             </div>
           </div>
         </div>

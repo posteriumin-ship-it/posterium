@@ -2,6 +2,8 @@
 
 ## What this project is
 
+Current positioning note: Posterium public site is now focused on custom automotive posters. Model car catalog code is legacy/internal and should not be public-facing unless explicitly reactivated.
+
 Posterium is a premium automotive poster and scale model website. It serves two distinct product worlds:
 
 1. **Poster World** — Custom editorial automotive posters (digital and physical)

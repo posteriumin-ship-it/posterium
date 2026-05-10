@@ -45,8 +45,8 @@ export function PosterBrandStorySection({
               <strong className="font-medium text-ink-soft">
                 potpuno personalizovane postere
               </strong>
-              , uz modele na sklapanje i metalne kolekcionarske automobile za
-              prave entuzijaste.
+              {" "}za vozače i entuzijaste koji žele da njihov automobil dobije
+              svoj pravi zidni komad.
             </p>
             <p>
               Radimo <strong className="font-medium text-ink-soft">1-na-1</strong>,

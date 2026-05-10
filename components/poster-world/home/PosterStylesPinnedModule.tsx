@@ -54,8 +54,8 @@ export function PosterStylesPinnedModule({
         </div>
       </div>
 
-      <div className="mt-8 -mx-6 overflow-x-auto px-6 pb-1 lg:hidden">
-        <div className="flex snap-x snap-mandatory gap-4 pr-6">
+      <div className="mt-8 overflow-x-auto pb-1 lg:hidden">
+        <div className="flex w-max snap-x snap-mandatory gap-4 pr-4">
           {directions.map((direction, index) => (
             <PosterStyleCard
               key={`${direction.eyebrow}-${direction.title}`}
@@ -90,8 +90,8 @@ function PosterStyleCard({
         "hover:shadow-[0_28px_58px_-42px_rgb(38_70_83_/_0.34)]",
         mobile
           ? featured
-            ? "w-[86vw]"
-            : "w-[78vw]"
+            ? "w-[min(86vw,100%)]"
+            : "w-[min(78vw,100%)]"
           : featured
             ? "h-full w-[400px] xl:w-[440px] 2xl:w-[468px]"
             : "h-full w-[352px] xl:w-[384px] 2xl:w-[408px]",

@@ -20,7 +20,7 @@
 
 # misc
 .DS_Store
-__MACOSX
+__MACOSX/
 *.pem
 *.zip
 

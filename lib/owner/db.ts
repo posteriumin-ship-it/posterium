@@ -269,6 +269,26 @@ export async function ensureOwnerSchema() {
         add column if not exists source text
       `;
       await sql`
+        alter table owner_events
+        add column if not exists utm_source text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists utm_medium text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists utm_campaign text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists utm_content text
+      `;
+      await sql`
+        alter table owner_events
+        add column if not exists utm_term text
+      `;
+      await sql`
         alter table supplier_import_rows
         add column if not exists review_status text not null default 'pending'
       `;

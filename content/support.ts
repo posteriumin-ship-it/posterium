@@ -1,4 +1,4 @@
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 
 export const POSTERIUM_CONTACT_FORM_URL = "https://posteriumin.com/en/pages/contact";
 export const POSTERIUM_INSTAGRAM_URL = "https://www.instagram.com/posterium.in";
@@ -10,7 +10,7 @@ export const POSTERIUM_PHONE_HREF = `tel:${POSTERIUM_PHONE}`;
 export const SHARED_HELP_HREF = "/pomoc";
 export const SHARED_CONTACT_HREF = "/kontakt";
 export const SHARED_POSTER_CONTACT_HREF = "/kontakt#poster";
-export const SHARED_MODEL_CONTACT_HREF = "/kontakt#modeli";
+export const SHARED_MODEL_CONTACT_HREF = "/kontakt#poster";
 export const SHARED_GENERAL_CONTACT_HREF = "/kontakt#opste";
 
 export interface SupportAction {
@@ -25,7 +25,7 @@ export interface SupportOverviewItem {
 }
 
 export interface ContactIntent {
-  id: "poster" | "modeli" | "opste";
+  id: "poster" | "porudzbina" | "opste";
   eyebrow: string;
   title: string;
   body: string;
@@ -117,13 +117,13 @@ export const HELP_FAQ_GROUPS: readonly HelpFaqGroup[] = [
       {
         question: "Koliko traje izrada postera?",
         answer: [
-          "Preview obično stiže za 2–3 radna dana. Finalna priprema i pakovanje traju još 1–2 radna dana od trenutka kada odobriš dizajn. Isporuka potom zavisi od lokacije — u proseku između 2 i 21 radnog dana.",
+          "Preview obično stiže za 2–3 radna dana. Digitalni poster isporučujemo emailom bilo gde u svetu. Ako poručuješ Print + Digital u Ex-YU/Balkan regionu, finalna priprema i pakovanje traju još 1–2 radna dana posle odobrenja, a lokalna isporuka zavisi od zemlje i grada.",
         ],
       },
       {
         question: "Kakav je format isporuke — digitalni ili fizički poster?",
         answer: [
-          "Posterium nudi oboje. Digitalni poster je visokorezolucionalni fajl koji možeš štampati gde i kako ti odgovara. Fizički poster dolazi uredno upakovan i spreman za okačenje.",
+          "Digitalni poster je visokorezolucioni fajl koji isporučujemo emailom bilo gde u svetu. Print + Digital je dostupan samo za Ex-YU/Balkan, uz dogovor i potvrdu pre finalne isporuke.",
         ],
       },
     ],
@@ -135,13 +135,13 @@ export const HELP_FAQ_GROUPS: readonly HelpFaqGroup[] = [
       {
         question: "Kako funkcioniše plaćanje?",
         answer: [
-          "Plaćanje ide direktno kroz Posterium. Standardne opcije plaćanja su dostupne, uključujući kartice i bankarski transfer. Ako imaš pitanje o konkretnom načinu pre porudžbine — slobodno nam se javi.",
+          "Plaćanje trenutno nije automatski checkout. Posle zahteva pregledamo porudžbinu, šaljemo preview, a zatim ručne instrukcije za plaćanje, link, fakturu ili dogovor u zavisnosti od porudžbine.",
         ],
       },
       {
         question: "Da li se plaća unapred ili posle previewa?",
         answer: [
-          "Detalji plaćanja se dogovaraju u komunikaciji. Ako imaš pitanje vezano za iznos, redosled koraka ili uslove — navedi to pri kontaktu i sve ćemo razjasniti pre nego što proces krene.",
+          "Prvo šalješ zahtev, zatim Posterium pregleda detalje, šalje preview i tek onda dolazi ručni dogovor oko plaćanja. Pouzeće je samo zahtev za lokalne Print + Digital porudžbine i potvrđuje se ručno, nije automatska checkout opcija.",
         ],
       },
     ],
@@ -169,15 +169,15 @@ export const HELP_FAQ_GROUPS: readonly HelpFaqGroup[] = [
 export const CONTACT_OVERVIEW_ITEMS = [
   {
     label: "Email",
-    value: "Na live `contact-information` policy strani email ima prioritet. To treba da bude glavna činjenica i na custom kontakt sloju.",
+    value: "Najbolji kanal za poster pitanja sa više detalja, slanje fotografija i dogovor oko porudžbine.",
   },
   {
     label: "Kontakt forma",
-    value: "Live kontakt forma postoji, ali sama po sebi ne razdvaja poster od model pitanja. Zato custom `/kontakt` prvo razdvaja razlog javljanja.",
+    value: "Dobar izbor kada želiš zvaničan ulaz za opšte pitanje ili duži uvod pre porudžbine.",
   },
   {
     label: "Šta da pošalješ",
-    value: "Poster traži model, stil i eventualno fotografiju. Model traži link ili ime komada, status pitanja i da li je metalni ili build pravac.",
+    value: "Poster traži tačan model automobila, stil, eventualno fotografiju i osnovni kontekst porudžbine.",
   },
 ] as const satisfies readonly SupportOverviewItem[];
 
@@ -195,41 +195,41 @@ export const CONTACT_INTENTS = [
       "stil koji ti je najbliži ili kratak opis osećaja koji želiš",
     ],
     nextStep:
-      "Ako si već spreman, poster start ostaje najkraći put. Ako ti treba potvrda ili smer pre toga, koristi kontakt i pošalji ovaj minimum informacija.",
-    primaryAction: { label: "Idi na poster start", href: POSTER_START_ROUTE },
+      "Ako si već spreman, porudžbina postera ostaje najkraći put. Ako ti treba potvrda ili smer pre toga, koristi kontakt i pošalji ovaj minimum informacija.",
+    primaryAction: { label: "Započni porudžbinu", href: POSTER_ORDER_ROUTE },
     secondaryAction: { label: "Otvori kontakt formu", href: POSTERIUM_CONTACT_FORM_URL, external: true },
   },
   {
-    id: "modeli",
-    eyebrow: "Posterium · Modeli",
-    title: "Dostupnost modela, status komada ili build pitanje.",
-    body: "Koristi ovo kada još nisi na jednom inquiry toku ili kada hoćeš šire model pitanje pre konkretnog proizvoda.",
+    id: "porudzbina",
+    eyebrow: "Posterium · Porudžbina",
+    title: "Pitanje o plaćanju, isporuci ili detaljima porudžbine.",
+    body: "Koristi ovo kada znaš da želiš poster, ali ti treba potvrda oko plaćanja, formata, roka, isporuke ili fotografija.",
     whenToUse:
-      "Pravo mesto je za proveru statusa, pitanje o skali, build fit-u ili traženje sličnog komada kada konkretan model nije aktivan.",
+      "Najbolje radi kada želiš da razjasnimo praktične stvari pre finalne potvrde porudžbine.",
     sendItems: [
-      "ime modela ili link ako ga već imaš",
-      "da li pitaš za metalni model ili model na sklapanje",
-      "da li proveravaš dostupnost, fit za nivo, rok ili sličan pravac",
+      "da li želiš digitalni poster ili Print + Digital za Ex-YU/Balkan",
+      "zemlju/grad isporuke ako tražiš Print + Digital",
+      "pitanje oko plaćanja, roka ili formata koje želiš da rešimo pre starta",
     ],
     nextStep:
-      "Ako već znaš tačan model, product inquiry ostaje najbolji put. Za širi model kontekst ili fallback koristi ovaj kontakt korak.",
-    primaryAction: { label: "Otvori modele", href: "/modeli" },
+      "Ako je sve jasno, idi direktno na poster porudžbinu. Ako treba dogovor, pošalji email sa osnovnim detaljima.",
+    primaryAction: { label: "Započni porudžbinu", href: "/posteri/napravi" },
     secondaryAction: { label: "Pošalji email", href: POSTERIUM_EMAIL_HREF, external: true },
   },
   {
     id: "opste",
     eyebrow: "Posterium · Opšte",
-    title: "Opšte pitanje, saradnja ili nešto između postera i modela.",
-    body: "Koristi ovo kada pitanje ne pripada čisto jednom product toku ili kada ti je potreban najmirniji prvi ulaz.",
+    title: "Opšte pitanje, saradnja ili poseban zahtev.",
+    body: "Koristi ovo kada pitanje ne pripada direktno porudžbini postera ili kada ti je potreban mirniji prvi ulaz.",
     whenToUse:
-      "Dobar izbor za uvodna pitanja o brendu, saradnji, posebnim zahtevima ili situacije u kojima još ne želiš da ulaziš u detaljan product tok.",
+      "Dobar izbor za uvodna pitanja o brendu, saradnji, poklon porudžbinama ili posebnim zahtevima.",
     sendItems: [
       "kratko zašto se javljaš",
-      "na koji deo sajta ili proizvoda se pitanje odnosi",
+      "na koji deo poster toka se pitanje odnosi",
       "jednu jasnu rečenicu šta želiš da dobiješ kao sledeći odgovor",
     ],
     nextStep:
-      "Opšti kontakt treba da te skrati do pravog kanala, a ne da te vrti između ruta. Zato ovde ostavljaš dovoljno konteksta da odgovor krene konkretno.",
+      "Opšti kontakt treba da te skrati do pravog kanala, ne da te vrti između ruta. Zato ovde ostavljaš dovoljno konteksta da odgovor krene konkretno.",
     primaryAction: { label: "Otvori kontakt formu", href: POSTERIUM_CONTACT_FORM_URL, external: true },
     secondaryAction: { label: "Pošalji Instagram poruku", href: POSTERIUM_INSTAGRAM_URL, external: true },
   },
@@ -238,34 +238,34 @@ export const CONTACT_INTENTS = [
 export const CONTACT_CHANNELS = [
   {
     title: "Email",
-    body: "Najčistiji i najpošteniji kanal prema live sajtu. `contact-information` policy eksplicitno kaže da email komunikacija ima prioritet.",
+    body: "Najbolji kanal kada pitanje ima više konteksta, fotografije ili detalje koje želiš da ostanu pregledni.",
     bestFor:
-      "Poster pitanja sa više konteksta, model dostupnost, slanje linka ili detaljniji uvod kada želiš da sve stoji jasno iz prve poruke.",
-    note: "Najbolje radi kada odmah pošalješ model, stil, link ili kratak opis pitanja. Tako odgovor ne kreće iz nule.",
+      "Poster pitanja sa više konteksta, slanje fotografija, pitanje oko porudžbine ili detaljniji uvod kada želiš da sve stoji jasno iz prve poruke.",
+    note: "Najbolje radi kada odmah pošalješ model automobila, stil, fotografiju ili kratak opis pitanja. Tako odgovor ne kreće iz nule.",
     action: { label: POSTERIUM_EMAIL, href: POSTERIUM_EMAIL_HREF, external: true },
   },
   {
     title: "Zvanična kontakt forma",
-    body: "Live sajt već ima kontakt stranu i to je i dalje validan ulaz kada želiš zvanični kanal na kom poruka ostaje pregledna.",
+    body: "Zvanična kontakt forma je validan ulaz kada želiš mirniji kanal za opšta pitanja ili duži uvod.",
     bestFor:
       "Opšta pitanja, duži uvod i situacije kada ne želiš da razgovor krene kroz DM.",
-    note: "Forma na live sajtu ne razdvaja sama poster i model tok, pa je dobro da joj pošalješ jasan razlog javljanja i proizvodni kontekst.",
+    note: "Najviše pomaže kada odmah napišeš razlog javljanja i osnovni kontekst porudžbine.",
     action: { label: "Otvori kontakt formu", href: POSTERIUM_CONTACT_FORM_URL, external: true },
   },
   {
     title: "Instagram",
-    body: "Na live poster i model stranicama Instagram se stalno pojavljuje kao direktan fallback kanal za brža pitanja i proveru dostupnosti.",
+    body: "Instagram ostaje direktan fallback kanal za brža pitanja oko fotografija, stila i statusa porudžbine.",
     bestFor:
-      "Kraća pitanja, brzi follow-up i situacije kada već znaš proizvod pa ti treba samo potvrda ili signal da li ima smisla nastaviti dalje.",
+      "Kraća pitanja, brzi follow-up i situacije kada već znaš kakav poster želiš pa ti treba samo potvrda sledećeg koraka.",
     note: "Ako pitanje nije kratko, i dalje pomaže da odmah pošalješ link proizvoda ili tačan model automobila.",
     action: { label: "Otvori Instagram", href: POSTERIUM_INSTAGRAM_URL, external: true },
   },
   {
     title: "Telefon",
-    body: "Live `contact-information` policy navodi i telefon, ali uz jasan signal da email ima prioritet.",
+    body: "Telefon je pomoćni kanal za kratak lokalni follow-up kada već postoji kontekst porudžbine.",
     bestFor:
-      "Kratak follow-up ili situacije kada ti treba brz lokalni kontakt, ali ne i kao primarni kanal za kompleksan poster ili model brief.",
-    note: "U custom sloju telefon treba da bude pomoćni kanal, ne glavni poziv na akciju.",
+      "Kratak follow-up ili situacije kada ti treba brz lokalni kontakt, ali ne i kao primarni kanal za kompleksan poster brief.",
+    note: "Za detaljan poster brief email i forma ostaju pregledniji izbor.",
     action: { label: POSTERIUM_PHONE, href: POSTERIUM_PHONE_HREF, external: true },
   },
 ] as const satisfies readonly ContactChannel[];

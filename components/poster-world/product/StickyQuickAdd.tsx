@@ -10,7 +10,7 @@ type StickyQuickAddProps = {
   price: PosterMoney | string;
   quantity: number;
   canAdd: boolean;
-  status?: "idle" | "added";
+  status?: "idle" | "opening";
   onAdd: () => void;
   onDecrease: () => void;
   onIncrease: () => void;
@@ -60,7 +60,7 @@ export function StickyQuickAdd({
         className,
       )}
     >
-      <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-6 py-3 md:px-10">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:flex-nowrap md:gap-4 md:px-10">
         <div className="relative flex h-[50px] w-10 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-ink-soft/15 bg-[linear-gradient(180deg,#ede5d8_0%,#d9cfc0_100%)]">
           {thumbnailSrc ? (
             <Image
@@ -75,7 +75,7 @@ export function StickyQuickAdd({
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_160px]">
           <div className="truncate font-serif text-[15px] leading-[1.2] text-ink-soft">
             {title}
           </div>
@@ -84,7 +84,7 @@ export function StickyQuickAdd({
           </div>
         </div>
 
-        <div className="flex items-center overflow-hidden rounded-full border border-ink-soft/15 bg-paper-cool">
+        <div className="order-3 flex items-center overflow-hidden rounded-full border border-ink-soft/15 bg-paper-cool md:order-none">
           <button
             type="button"
             onClick={onDecrease}
@@ -111,22 +111,22 @@ export function StickyQuickAdd({
           onClick={onAdd}
           disabled={!canAdd}
           className={cn(
-            "inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6",
+            "order-4 inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 md:order-none md:flex-none md:px-6",
             "font-mono text-[10px] uppercase tracking-[0.18em]",
             "transition-[background-color,transform,box-shadow,color] duration-[180ms] [transition-timing-function:var(--ease-expo)]",
-            status === "added"
+            status === "opening"
               ? "bg-accent text-paper-warm"
               : "bg-accent text-paper-warm hover:-translate-y-0.5 hover:bg-[#d45e40] hover:shadow-[0_12px_28px_-12px_rgb(231_111_81_/_0.5)]",
             "disabled:cursor-not-allowed disabled:bg-paper-deep disabled:text-ink-soft/46 disabled:shadow-none disabled:transform-none",
           )}
         >
-          {status === "added" ? (
+          {status === "opening" ? (
             <>
               <SuccessIcon />
-              Dodato
+              Otvaram
             </>
           ) : (
-            "Dodaj u korpu ->"
+            "Poruči ->"
           )}
         </button>
       </div>

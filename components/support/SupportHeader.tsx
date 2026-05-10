@@ -12,8 +12,8 @@ interface NavItem {
 }
 
 const PRIMARY_NAV: readonly NavItem[] = [
-  { label: "Posteri", href: "/posteri" },
-  { label: "Modeli", href: "/modeli" },
+  { label: "Posteri", href: "/" },
+  { label: "Poruči", href: "/posteri/napravi" },
   { label: "Pomoć", href: "/pomoc" },
   { label: "Kontakt", href: "/kontakt" },
 ] as const;
@@ -59,7 +59,7 @@ export function SupportHeader() {
           <Link
             href="/"
             aria-label="Posterium — nazad na ulaz"
-            className="flex shrink-0 items-center"
+            className="flex min-h-11 shrink-0 items-center"
           >
             <Wordmark
               variant="warm"
@@ -78,7 +78,7 @@ export function SupportHeader() {
 
           <div className="ml-auto flex items-center gap-3 md:gap-4">
             <span className="caption hidden text-[11px] tracking-[0.22em] text-ink-soft/45 lg:inline-flex">
-              Trust layer
+              Pomoć
             </span>
 
             <button
@@ -86,7 +86,7 @@ export function SupportHeader() {
               onClick={() => setMenuOpen((value) => !value)}
               aria-label={menuOpen ? "Zatvori meni" : "Otvori meni"}
               aria-expanded={menuOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-soft transition-colors duration-[120ms] hover:bg-ink-soft/5 md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors duration-[120ms] hover:bg-ink-soft/5 md:hidden"
             >
               <HamburgerIcon open={menuOpen} />
             </button>
@@ -105,7 +105,9 @@ export function SupportHeader() {
             <nav className="flex flex-col" aria-label="Mobilna navigacija">
               {PRIMARY_NAV.map((item) => {
                 const active =
-                  item.href === "/posteri" || item.href === "/modeli"
+                  item.href === "/"
+                    ? pathname === "/" || pathname === "/posteri"
+                    : item.href === "/posteri/napravi"
                     ? pathname.startsWith(item.href)
                     : pathname === item.href;
 
@@ -127,7 +129,7 @@ export function SupportHeader() {
 
             <div className="mt-8 border-t border-ink-soft/10 pt-6">
               <p className="caption text-[12px] tracking-[0.22em] text-ink-soft/45">
-                Trust · FAQ · pomoć · kontakt
+                Posteri · FAQ · pomoć · kontakt
               </p>
             </div>
 
@@ -140,7 +142,7 @@ export function SupportHeader() {
                 "caption text-[12px] tracking-[0.22em]",
               )}
             >
-              Nazad na ulaz
+              Nazad na početnu
               <span aria-hidden="true" className="ml-2 text-[14px] leading-none">
                 →
               </span>
@@ -160,7 +162,9 @@ function HeaderNavLink({
   pathname: string;
 }) {
   const active =
-    item.href === "/posteri" || item.href === "/modeli"
+    item.href === "/"
+      ? pathname === "/" || pathname === "/posteri"
+      : item.href === "/posteri/napravi"
       ? pathname.startsWith(item.href)
       : pathname === item.href;
 

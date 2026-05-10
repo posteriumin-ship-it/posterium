@@ -36,34 +36,34 @@ type PromoParticle = {
 
 const DEFAULT_PROMO_DEALS: readonly PromoDeal[] = [
   {
-    id: "print-digital",
-    emoji: "🎁",
+    id: "digital-worldwide",
+    emoji: "✓",
     title: (
       <>
-        PRINT + DIGITAL ZA <span className="text-accent">1.990 RSD</span>
+        DIGITALNO <span className="text-accent">WORLDWIDE</span>
       </>
     ),
-    sub: "Dodaj fizički i digitalni poster — digitalni postaje 1.990 RSD. Bez koda, automatski.",
+    sub: "Digitalni poster fajl isporučujemo posle pregleda zahteva, preview-a, odobrenja i potvrđenog ručnog plaćanja.",
   },
   {
-    id: "opening",
-    emoji: "⚡",
+    id: "print-ex-yu",
+    emoji: "✓",
     title: (
       <>
-        OPENING AKCIJA - <span className="text-accent">20% POPUSTA</span>
+        PRINT + DIGITAL <span className="text-accent">EX-YU/BALKAN</span>
       </>
     ),
-    sub: "Na sve porudžbine do kraja meseca. Važi za vinilne i ramovane postere.",
+    sub: "Štampani posteri su dostupni samo za podržane Ex-YU/Balkan zemlje posle ručnog pregleda.",
   },
   {
-    id: "shipping",
-    emoji: "🚗",
+    id: "manual-payment",
+    emoji: "✓",
     title: (
       <>
-        BESPLATNA <span className="text-accent">DOSTAVA</span> NA BALKANU
+        PLAĆANJE <span className="text-accent">POSLE PREVIEW-A</span>
       </>
     ),
-    sub: "Za sve porudžbine iznad 4.000 RSD. Srbija, BiH, Hrvatska i Slovenija.",
+    sub: "Nema plaćanja pri slanju zahteva. Instrukcije, link, fakturu ili dogovor šaljemo posle pregleda i preview-a.",
   },
 ] as const;
 

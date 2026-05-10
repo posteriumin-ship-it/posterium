@@ -15,10 +15,10 @@ const POSTER_IMAGES: readonly string[] = [
   // "/gate/poster-3.jpg",
 ];
 
-const MODEL_IMAGES: readonly string[] = [
-  // "/gate/model-1.jpg",
-  // "/gate/model-2.jpg",
-  // "/gate/model-3.jpg",
+const PRINT_IMAGES: readonly string[] = [
+  // "/gate/print-1.jpg",
+  // "/gate/print-2.jpg",
+  // "/gate/print-3.jpg",
 ];
 
 export function Gate() {
@@ -28,7 +28,6 @@ export function Gate() {
 
   useEffect(() => {
     router.prefetch("/posteri");
-    router.prefetch("/modeli");
     router.prefetch("/pomoc");
     router.prefetch("/kontakt");
   }, [router]);
@@ -44,10 +43,7 @@ export function Gate() {
         /* storage disabled — harmless. */
       }
 
-      window.setTimeout(
-        () => router.push(side === "left" ? "/posteri" : "/modeli"),
-        520,
-      );
+      window.setTimeout(() => router.push("/posteri"), 520);
     },
     [activated, router],
   );
@@ -80,9 +76,9 @@ export function Gate() {
         />
         <GateHalf
           side="right"
-          title="Modeli."
-          subline="Collector showroom za metalne i kit modele."
-          images={MODEL_IMAGES}
+          title="Print."
+          subline="Digital worldwide. Printed posters across Ex-YU."
+          images={PRINT_IMAGES}
           surfaceClass="bg-carbon"
           textClass="text-ivory"
           isHovered={hovered === "right"}
@@ -143,7 +139,7 @@ export function Gate() {
           aria-hidden="true"
           className="caption text-center text-[11px] tracking-[0.28em] text-ivory/82 md:hidden"
         >
-          Posteri · Modeli
+          Digital · Print
         </span>
         <span
           aria-hidden="true"
@@ -158,7 +154,7 @@ export function Gate() {
               "linear-gradient(to right, #264653 0%, #264653 50%, #dccfae 50%, #dccfae 100%)",
           }}
         >
-          Posteri · Modeli
+          Digital · Print
         </span>
       </div>
     </main>

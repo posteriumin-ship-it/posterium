@@ -10,7 +10,7 @@ import {
   SHARED_CONTACT_HREF,
   SHARED_GENERAL_CONTACT_HREF,
 } from "@/content/support";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 import { SupportHeader } from "./SupportHeader";
 
@@ -29,7 +29,7 @@ export function SupportHubPage() {
           <div className="relative mx-auto max-w-[var(--container-page)] px-6 py-16 md:px-10 md:py-20">
             <div className="grid gap-10 xl:grid-cols-[minmax(0,1.15fr)_360px] xl:gap-12">
               <div className="max-w-[820px]">
-                <p className="caption text-accent">Posterium · Help Center</p>
+                <p className="caption text-accent">Posterium · Pomoć</p>
                 <h1 className="font-serif display mt-5 text-[clamp(40px,6vw,82px)] text-ink-soft">
                   Treba ti pomoć?
                 </h1>
@@ -41,8 +41,8 @@ export function SupportHubPage() {
 
                 <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                   <TrackedLink
-                    href={POSTER_START_ROUTE}
-                    eventName="contact_click"
+                    href={POSTER_ORDER_ROUTE}
+                    eventName="poster_cta_click"
                     surface="support-help-cta-start"
                     className={cn(
                       "inline-flex min-h-12 items-center justify-center rounded-full px-6",
@@ -51,7 +51,7 @@ export function SupportHubPage() {
                       "transition-[transform,background-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-ink-deep",
                     )}
                   >
-                    Poster start
+                    Poruči poster
                     <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
                       →
                     </span>
@@ -131,14 +131,14 @@ export function SupportHubPage() {
                   <p className="caption text-accent">Poster resursi</p>
                   <div className="mt-5 space-y-4">
                     <ResourceLink
-                      href={POSTER_START_ROUTE}
-                      title="Poster start"
+                      href={POSTER_ORDER_ROUTE}
+                      title="Porudžbina postera"
                       body="Kada si spreman da otvoriš konkretan tok umesto još jednog kruga čitanja."
                     />
                     <ResourceLink
                       href="/posteri/help"
-                      title="Poster help"
-                      body="Duži poster context oko preview-a, dorada i start nedoumica."
+                      title="Poster pomoć"
+                      body="Detaljniji kontekst oko preview-a, dorada i početnih nedoumica."
                     />
                     <ResourceLink
                       href="/posteri/photo-guide"
@@ -157,7 +157,7 @@ export function SupportHubPage() {
                     href={POSTERIUM_EMAIL_HREF}
                     eventName="contact_click"
                     surface="support-help-email"
-                    className="mt-5 inline-flex font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft/58 transition-colors hover:text-ink-soft"
+                    className="mt-5 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft/58 transition-colors hover:text-ink-soft"
                   >
                     {POSTERIUM_EMAIL}
                     <span aria-hidden="true" className="ml-2">↗</span>
@@ -178,7 +178,7 @@ export function SupportHubPage() {
                 </h2>
                 <p className="mt-6 font-serif text-[17px] leading-[1.62] text-paper-warm/76">
                   Nema skrivenog support sistema — direktan kontakt kada poster,
-                  model inquiry ili fotografija traže pravi ljudski odgovor.
+                  porudžbina ili fotografija traže pravi ljudski odgovor.
                 </p>
               </div>
 
@@ -231,11 +231,13 @@ function ResourceLink({
   title: string;
   body: string;
 }) {
+  const isPosterOrderLink = href === POSTER_ORDER_ROUTE;
+
   return (
     <TrackedLink
       href={href}
-      eventName="contact_click"
-      surface="support-resource"
+      eventName={isPosterOrderLink ? "poster_cta_click" : "contact_click"}
+      surface={isPosterOrderLink ? "support-resource:start" : "support-resource"}
       className={cn(
         "group block rounded-[3px] border border-ink-soft/10 bg-paper-warm p-4",
         "transition-[transform,border-color] duration-[var(--duration-short)] [transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:border-ink-soft/16",

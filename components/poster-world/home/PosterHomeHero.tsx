@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 import { PosterHeroShowcase } from "./PosterHeroShowcase";
 
@@ -19,7 +20,7 @@ export function PosterHomeHero() {
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-0",
-          "bg-[linear-gradient(to_bottom,rgb(18_32_38_/_0.5)_0%,rgb(18_32_38_/_0.16)_18%,transparent_38%),linear-gradient(90deg,rgb(255_245_234_/_0.94)_0%,rgb(255_245_234_/_0.82)_30%,rgb(255_245_234_/_0.4)_52%,rgb(255_245_234_/_0.08)_68%)]",
+          "bg-[linear-gradient(to_bottom,rgb(18_32_38_/_0.5)_0%,rgb(18_32_38_/_0.16)_18%,transparent_38%),linear-gradient(90deg,rgb(255_245_234_/_0.98)_0%,rgb(255_245_234_/_0.94)_46%,rgb(255_245_234_/_0.68)_74%,rgb(255_245_234_/_0.22)_100%)]",
           "md:bg-[linear-gradient(to_bottom,rgb(18_32_38_/_0.52)_0%,rgb(18_32_38_/_0.12)_16%,transparent_34%),linear-gradient(90deg,rgb(255_245_234_/_0.92)_0%,rgb(255_245_234_/_0.78)_30%,rgb(255_245_234_/_0.26)_54%,rgb(255_245_234_/_0.02)_76%)]",
         )}
       />
@@ -30,24 +31,25 @@ export function PosterHomeHero() {
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100svh-64px)] max-w-[var(--container-page)] items-end px-6 pb-10 pt-24 md:min-h-[calc(100svh-72px)] md:px-10 md:pb-16 md:pt-28 lg:pb-20">
         <div className="max-w-[min(100%,560px)]">
-          <p className="caption text-accent">Tvoj kadar → naš poster</p>
+          <p className="caption text-accent">Posterium custom studio</p>
           <h1
             id="poster-home-hero"
             className="display poster-home-display-serif mt-4 font-serif text-[clamp(42px,10vw,66px)] text-ink-soft md:mt-5 md:text-[clamp(56px,5.2vw,82px)]"
           >
-            Poster po meri
+            Custom car posters
             <br />
-            za tvoj automobil.
+            from your photo.
           </h1>
           <p className="mt-5 max-w-[34rem] font-serif text-[17px] leading-[1.58] text-ink-soft/82 md:mt-6 md:text-[19px]">
-            Pošalješ fotografiju ili tačan model auta. Od toga pravimo
-            Posterium poster koji prvo vidiš u pregledu dizajna, pa tek onda
-            ide u završnu pripremu za zid.
+            Digital download anywhere in the world. Printed & framed posters
+            available across Ex-YU.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row md:mt-9 md:gap-4">
-            <Link
-              href={POSTER_START_ROUTE}
+            <TrackedLink
+              href={POSTER_ORDER_ROUTE}
+              eventName="poster_cta_click"
+              surface="poster-home-hero:start"
               className={cn(
                 "inline-flex min-h-12 items-center justify-center rounded-full px-6",
                 "bg-accent text-paper-warm",
@@ -56,14 +58,14 @@ export function PosterHomeHero() {
                 "[transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:bg-accent-soft",
               )}
             >
-              Napravi poster
+              Start your poster
               <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
                 →
               </span>
-            </Link>
+            </TrackedLink>
 
             <Link
-              href="/posteri/photo-guide"
+              href="#poster-home-process-section"
               className={cn(
                 "inline-flex min-h-12 items-center justify-center rounded-full px-6",
                 "border border-ink-soft/14 bg-paper-warm/58 text-ink-soft",
@@ -72,7 +74,7 @@ export function PosterHomeHero() {
                 "[transition-timing-function:var(--ease-expo)] hover:-translate-y-0.5 hover:border-ink-soft/20 hover:bg-paper-warm",
               )}
             >
-              Vodič za fotografije
+              How it works
               <span aria-hidden="true" className="ml-2 text-[13px] leading-none">
                 →
               </span>
@@ -84,9 +86,9 @@ export function PosterHomeHero() {
             className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-10"
           >
             {[
-              { step: "01", label: "Pošalješ fotografiju" },
-              { step: "02", label: "Biramo dizajn" },
-              { step: "03", label: "Pregled + print" },
+              { step: "01", label: "Upload your photo" },
+              { step: "02", label: "Free preview" },
+              { step: "03", label: "Digital or print" },
             ].map(({ step, label }, index, arr) => (
               <span key={step} className="flex items-center gap-x-3">
                 <span className="flex items-center gap-2">

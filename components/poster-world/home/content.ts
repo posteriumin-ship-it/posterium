@@ -4,7 +4,7 @@ import {
   type PosterHomeProofAsset,
   type PosterHomeStyleAnchor,
 } from "./assets";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { POSTER_ORDER_ROUTE, POSTER_START_ROUTE } from "@/lib/poster-start";
 
 interface PosterStyleDirectionBase {
   eyebrow: string;
@@ -159,8 +159,8 @@ export const STYLES_SHOWCASE_CTA = {
   title: "Spreman da pretvorimo tvoj auto u poster?",
   body: "Pošalji fotografiju ili model auta, a mi pravac dizajna prilagođavamo tvom ukusu.",
   action: {
-    label: "Napravi poster",
-    href: POSTER_START_ROUTE,
+    label: "Započni porudžbinu",
+    href: POSTER_ORDER_ROUTE,
   },
 } as const;
 
@@ -233,6 +233,12 @@ export const FAQ_ITEMS: readonly PosterFaqItem[] = [
       "Manje korekcije su deo procesa. Cilj je da poster legne kako treba, ne da sve bude zaključano posle prvog klika.",
     note: "Dorade · deo procesa",
   },
+  {
+    question: "Kako biram plaćanje?",
+    answer:
+      "Prvo šalješ zahtev. Posterium pregleda detalje, šalje preview, a zatim ručne instrukcije za plaćanje, link, fakturu ili dogovor u zavisnosti od porudžbine. Finalna digitalna isporuka ili lokalna Print + Digital isporuka dolazi posle odobrenja i potvrđenog plaćanja.",
+    note: "Plaćanje · posle preview-a",
+  },
 ] as const;
 
 export const BRAND_POINTS: readonly PosterBrandPoint[] = [
@@ -260,8 +266,11 @@ export const FOOTER_LINK_GROUPS = [
   {
     title: "Posteri",
     links: [
-      { label: "Početna", href: "/posteri" },
-      { label: "Napravi poster", href: POSTER_START_ROUTE },
+      { label: "Početna", href: "/" },
+      { label: "Napravi poster", href: POSTER_ORDER_ROUTE },
+      { label: "Digital posters", href: "/posteri/digital" },
+      { label: "Printed Ex-YU posters", href: "/posteri/printed-ex-yu" },
+      { label: "Izaberi dizajn", href: POSTER_START_ROUTE },
       { label: "Vodič za fotografije", href: "/posteri/photo-guide" },
     ],
   },
@@ -271,6 +280,17 @@ export const FOOTER_LINK_GROUPS = [
       { label: "FAQ / pomoć", href: "/posteri/help" },
       { label: "O nama", href: "/posteri/about" },
       { label: "Kontakt", href: "/kontakt" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Refund Policy", href: "/refund-policy" },
+      { label: "Digital License", href: "/digital-license" },
+      { label: "Shipping Policy", href: "/shipping-policy" },
+      { label: "Copyright / DMCA", href: "/copyright-dmca" },
     ],
   },
 ] as const;

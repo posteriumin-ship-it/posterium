@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { POSTER_START_ROUTE } from "@/lib/poster-start";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { POSTER_ORDER_ROUTE } from "@/lib/poster-start";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -36,7 +37,7 @@ export function Chapter7CTA() {
             body="Pogledaj šta treba da pripremiš, kako izgleda izbor dizajna i kada dobijaš pregled pre završne štampe."
             meta="Start · stil, fotografija, pregled"
             cta="Napravi poster"
-            href={POSTER_START_ROUTE}
+            href={POSTER_ORDER_ROUTE}
           />
           <CtaCard
             eyebrow="Vodič za fotografije"
@@ -73,20 +74,8 @@ function CtaCard({
   href: string;
   primary?: boolean;
 }) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "group relative flex h-full flex-col rounded-[3px] bg-paper-cool",
-        "p-8 md:p-10",
-        "transition-[transform,box-shadow,border-color] duration-[var(--duration-medium)]",
-        "[transition-timing-function:var(--ease-expo)]",
-        "hover:-translate-y-0.5 hover:shadow-[0_30px_60px_-40px_rgb(38_70_83_/_0.45)]",
-        primary
-          ? "ring-1 ring-inset ring-accent/70"
-          : "ring-1 ring-inset ring-ink-soft/10 hover:ring-ink-soft/20",
-      )}
-    >
+  const content = (
+    <>
       <p
         className={cn(
           "caption",
@@ -120,6 +109,38 @@ function CtaCard({
           {meta}
         </span>
       </div>
+    </>
+  );
+  const className = cn(
+    "group relative flex h-full flex-col rounded-[3px] bg-paper-cool",
+    "p-8 md:p-10",
+    "transition-[transform,box-shadow,border-color] duration-[var(--duration-medium)]",
+    "[transition-timing-function:var(--ease-expo)]",
+    "hover:-translate-y-0.5 hover:shadow-[0_30px_60px_-40px_rgb(38_70_83_/_0.45)]",
+    primary
+      ? "ring-1 ring-inset ring-accent/70"
+      : "ring-1 ring-inset ring-ink-soft/10 hover:ring-ink-soft/20",
+  );
+
+  if (href === POSTER_ORDER_ROUTE) {
+    return (
+      <TrackedLink
+        href={href}
+        eventName="poster_cta_click"
+        surface="poster-chapter-cta:start"
+        className={className}
+      >
+        {content}
+      </TrackedLink>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      className={className}
+    >
+      {content}
     </Link>
   );
 }
